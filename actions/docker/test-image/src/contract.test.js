@@ -195,7 +195,6 @@ test("validates inputs before allocating state and assigns independent invocatio
 		{ timeout: "1.5" },
 		{ timeout: "3601" },
 		{ platform: "windows/amd64" },
-		{ reportGroup: "job/*" },
 	])
 		await assert.rejects(
 			new Configuration({ ...inputs, ...overrides }, environment).prepare(),
@@ -204,7 +203,6 @@ test("validates inputs before allocating state and assigns independent invocatio
 	const second = await ContainerTest.prepare(inputs, environment);
 	assert.notEqual(first.state.id, second.state.id);
 	assert.notEqual(first.state.directory, second.state.directory);
-	assert.equal(first.state.group, "outer-test");
 	assert.equal(first.state.attempt, "2");
 	assert.equal(
 		ContainerTest.load(path.join(first.state.directory, "state.json")).state

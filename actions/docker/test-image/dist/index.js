@@ -7679,11 +7679,6 @@ class Configuration {
 			throw new Error(
 				"platform must be linux/amd64 or linux/arm64, optionally with a variant.",
 			);
-		const group = inputs.reportGroup || environment.GITHUB_JOB || "local";
-		if (!/^[\w-]+$/.test(group))
-			throw new Error(
-				"report-group must be a job ID containing letters, numbers, underscores or hyphens.",
-			);
 		const baseline = {};
 		if (inputs.reportFile)
 			for (const file of await Reports.select(
@@ -7708,7 +7703,6 @@ class Configuration {
 			id,
 			timeout: Number(timeout),
 			requestedPlatform: inputs.platform || "",
-			group,
 			attempt: environment.GITHUB_RUN_ATTEMPT || "1",
 			run: environment.GITHUB_RUN_ID || "local",
 			reportFile: inputs.reportFile || "",

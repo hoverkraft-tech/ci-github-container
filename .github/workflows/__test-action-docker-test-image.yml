@@ -129,7 +129,7 @@ jobs:
           timeout: "10"
 
       - name: Download failed test reports
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@8bcd5c4a445628d0c5d21666bef3db2d494efd03 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.failing.outputs.report-artifact-id }}
           path: ${{ steps.arrange.outputs.root }}/download
@@ -183,7 +183,7 @@ jobs:
             const manifest = JSON.parse(require('node:fs').readFileSync(path.join(process.env.ROOT,'download','result.json'),'utf8'));
             assert.equal(manifest.version, 2);
             assert.equal(manifest.outcome, 'failure');
-            assert.ok(manifest.errors.some(message => message.includes('failing tests')));
+            assert.deepEqual(manifest.errors, [], 'Failed assertions remain valid report evidence');
             assert.ok(manifest.assets.some(asset => asset.format === 'junit' && asset.data.tests.some(test => test.status === 'failed')));
             const registrationFile = path.join(process.env.ROOT, 'registrations', `ci-report-v2-registration-${manifest.id}`, 'registration.json');
             const registration = JSON.parse(require('node:fs').readFileSync(registrationFile, 'utf8'));
@@ -198,6 +198,11 @@ jobs:
             await exec.exec('docker', ['container', 'inspect', process.env.CALLER]);
             const containers = await exec.getExecOutput('docker', ['container', 'ls', '-aq', '--filter', 'label=io.hoverkraft.container-test']);
             assert.equal(containers.stdout.trim(), '');
+
+      - name: Discard verified negative fixture results
+        uses: hoverkraft-tech/ci-github-common/.github/actions/discard-report-fixtures@8bcd5c4a445628d0c5d21666bef3db2d494efd03 # PR #683 (unreleased)
+        with:
+          artifact-ids: ${{ steps.failing.outputs.report-artifact-id }},${{ steps.timeout.outputs.report-artifact-id }}
 
       - name: Clean caller fixture
         if: ${{ always() && steps.arrange.outputs.root != '' }}
