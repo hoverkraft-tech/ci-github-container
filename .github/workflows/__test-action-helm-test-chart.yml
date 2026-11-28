@@ -9,8 +9,9 @@ permissions: {}
 
 jobs:
   continuous-integration:
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@191d7230d57982bfc11d57f68b005f386a6d7fbf # 3.1.1
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@64899fdf0e6164bf96c679ed574b5c9cd13f2a99 # PR #624 (unreleased)
     permissions:
+      actions: read
       contents: read
       id-token: write
       packages: read
@@ -21,11 +22,12 @@ jobs:
       build: ""
       lint: ""
       code-ql: '{"languages":"typescript","config-file":".github/codeql/config.yml"}'
-      test: '{"comment":false,"report-group":"test-action-helm-test-chart"}'
+      test: '{"test-results":"junit.xml","test-coverage":"lcov.info"}'
 
   build-test-images:
     uses: $/.github/workflows/docker-build-images.yml
     permissions:
+      actions: read
       attestations: write
       contents: read
       id-token: write
@@ -53,6 +55,7 @@ jobs:
     needs: build-test-images
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -160,6 +163,7 @@ jobs:
     needs: build-test-images
     uses: $/.github/workflows/helm-chart-release.yml
     permissions:
+      actions: read
       contents: read
       packages: write
       id-token: write
@@ -179,6 +183,7 @@ jobs:
     needs: test-release-workflow
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       packages: read
     steps:

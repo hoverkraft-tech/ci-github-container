@@ -25,6 +25,7 @@ jobs:
     if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
     uses: $/.github/workflows/__shared-ci.yml
     permissions:
+      code-quality: write
       actions: read
       deployments: write
       attestations: write
