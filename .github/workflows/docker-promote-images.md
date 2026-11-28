@@ -2,6 +2,12 @@
 
 # GitHub Reusable Workflow: Docker promote images
 
+<div align="center">
+  <img src="../logo.svg" width="60px" align="center" alt="Docker promote images" />
+</div>
+
+---
+
 <!-- header:end -->
 <!-- overview:start -->
 
