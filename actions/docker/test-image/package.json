@@ -16,8 +16,7 @@
 		"check:dist": "npm run build && git diff --exit-code -- dist && test -z \"$(git ls-files --others --exclude-standard -- dist)\"",
 		"test": "node --test src/*.test.js",
 		"test:watch": "node --test --watch src/*.test.js",
-		"pretest:ci": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\"",
-		"test:ci": "node --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=coverage/junit.xml --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test src/*.test.js",
+		"test:ci": "node $(test \"$CI_TEST_COVERAGE\" = true && printf %s --experimental-test-coverage) --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=\"$CI_REPORTS_DIR/junit.xml\" --test-reporter=lcov --test-reporter-destination=\"$CI_REPORTS_DIR/lcov.info\" --test src/*.test.js",
 		"test:distribution": "node --test src/contract.test.js"
 	}
 }

@@ -7,16 +7,19 @@ in CI, rebuild callers, linter exclusions or Git attributes.
 
 Packages with maintained JavaScript use ES modules under `src/`, with `*.test.js` beside their
 source. Each package owns its lockfile and the `test`, `test:watch` and `test:ci`
-scripts. The CI script creates `coverage/` before writing LCOV and JUnit reports. Keep source
-tests, bundle checks and public-action integration checks in separate CI jobs.
-Follow the Common `parse-ci-reports` CI pattern: use the Node.js
-`continuous-integration` workflow for each package's `test:ci`, with explicit job
-permissions. Disable build and lint while keeping CodeQL with the repository
-config, dependency review and GitHub coverage enabled. Set `test.comment` to false
-and `test.report-group` to the outer calling job ID in `__shared-ci.yml`. One
-`ci-reports` job runs after the producers, including failures, and updates one
-coverage comment with separate figures per action. Test results and lint summaries
-are consolidated too; individual producer comments stay disabled.
+scripts. The CI script writes native JUnit and LCOV into the fresh
+`CI_REPORTS_DIR` supplied by the test action. Enable coverage only when
+`CI_TEST_COVERAGE=true`, and measure the package's maintained source files.
+Keep source tests, bundle checks and public-action integration checks separate.
+
+Use the Node.js `continuous-integration` workflow for each package's `test:ci`,
+with explicit native report selectors and job permissions. Disable build and
+lint while retaining CodeQL and dependency review. Producers validate and retain
+reports without publishing comments. One outer `ci-reports` job consolidates all
+results, including failures, and updates the CI summary and comment. A separate
+`CI complete` job requires all producers and reporting to succeed; it explicitly
+lists any jobs that may be skipped. See the
+[common reporting contract](https://github.com/hoverkraft-tech/ci-github-common/blob/feat/native-github-coverage/docs/usage/ci-reports.md).
 
 Dependency-free composite actions follow the same package and CI test pattern,
 and import ES modules directly from `src/` using `actions/github-script`. They do

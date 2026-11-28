@@ -12,8 +12,9 @@ env:
 
 jobs:
   continuous-integration:
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@191d7230d57982bfc11d57f68b005f386a6d7fbf # 3.1.1
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@64899fdf0e6164bf96c679ed574b5c9cd13f2a99 # PR #624 (unreleased)
     permissions:
+      actions: read
       contents: read
       id-token: write
       packages: read
@@ -24,12 +25,13 @@ jobs:
       build: ""
       lint: ""
       code-ql: '{"languages":"typescript","config-file":".github/codeql/config.yml"}'
-      test: '{"comment":false,"report-group":"test-action-docker-prune-pull-requests-image-tags"}'
+      test: '{"test-results":"junit.xml","test-coverage":"lcov.info"}'
 
   arrange-prepare-variables:
     name: Arrange - Prepare variables
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       pull-requests: read
     outputs:
       tag: ${{ steps.prepare-variables.outputs.tag }}
@@ -86,6 +88,7 @@ jobs:
     needs: arrange-prepare-variables
     uses: $/.github/workflows/docker-build-images.yml
     permissions:
+      actions: read
       attestations: write
       contents: read
       id-token: write
@@ -113,6 +116,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [arrange-prepare-variables, arrange-build-images]
     permissions:
+      actions: read
       contents: read
       packages: read
     outputs:
@@ -207,6 +211,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [arrange-prepare-variables, arrange-build-images, arrange-verify]
     permissions:
+      actions: read
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -376,6 +381,7 @@ jobs:
     needs: [arrange-prepare-variables, assert]
     runs-on: "ubuntu-latest"
     permissions:
+      actions: read
       packages: write
     if: always()
     steps:
