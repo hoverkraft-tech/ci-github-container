@@ -59,7 +59,8 @@ failures. Missing, stale, invalid, empty or all-skipped results fail validation.
 Producer jobs require actions: read and contents: read, with Git and source checked out.
 Register expected reports before running the suite; validate and retain native evidence
 after execution. Call common `ci-reports` once after all producer jobs using
-`job-results: toJSON(needs)`. No report plans or artifact IDs need forwarding.
+`job-results: toJSON(needs)`. A separate `CI complete` gate requires all producer
+jobs and report publication to succeed. No report plans or artifact IDs need forwarding.
 The action leaves annotations, summaries and comments to the terminal reporter and cleans only its own resources; cancellation
 cleanup is best effort. Keep native suite cleanup in place.
 
@@ -88,7 +89,7 @@ node actions/docker/test-image/bin/test-image.mjs \
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@9fd97c06ae808cd93fc56dce8b345c85c9a2c187 # feat/unified-ci-reports
+- uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@09f9c3888f971f9a41fa24ecde323ca4d580ba1e # feat/unified-ci-reports
   with:
     # Fully qualified registry reference containing @sha256, or an exact local Docker sha256 image ID. Tag-only references are rejected.
     # This input is required.
