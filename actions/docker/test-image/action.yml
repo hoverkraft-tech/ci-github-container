@@ -157,7 +157,7 @@ runs:
 
     - name: Register expected native reports
       id: recording
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@a34ef0cefdef3b1e68a61cea52aae223f06f35e7 # PR #683 (unreleased)
       with:
         operation: prepare
         definition: ${{ steps.prepare.outputs.definition }}
@@ -210,7 +210,7 @@ runs:
     - name: Retain and validate native evidence
       id: reports
       if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@a34ef0cefdef3b1e68a61cea52aae223f06f35e7 # PR #683 (unreleased)
       with:
         operation: finalize
         recording: ${{ steps.recording.outputs.recording }}
