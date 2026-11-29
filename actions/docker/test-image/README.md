@@ -95,7 +95,7 @@ node actions/docker/test-image/bin/test-image.mjs \
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@1b2c9a8734b4afa5c942945d82b3c572873cd2d8 # feat/unified-ci-reports
+- uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@37c2367139b55f7ef9b88347ae0c7b51da780fbb
   with:
     # Fully qualified registry reference containing @sha256, or an exact local Docker sha256 image ID. Tag-only references are rejected.
     # This input is required.
