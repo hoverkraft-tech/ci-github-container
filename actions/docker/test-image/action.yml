@@ -41,7 +41,7 @@ description: |
   Native JUnit reports and diagnostics are retained for seven days, including after
   failures. Missing, stale, invalid, empty or all-skipped results fail validation.
   Producer jobs require actions: read and contents: read, with Git and source checked out.
-  Register expected reports before running the suite; validate and retain native evidence
+  Prepare a fresh directory before running the suite; validate and retain reports
   after execution. Call common `ci-reports` once after all producer jobs using
   `job-results: toJSON(needs)`. A separate `CI complete` gate requires all producer
   jobs and report publication to succeed. No report plans or artifact IDs need forwarding.
@@ -74,13 +74,16 @@ branding:
 
 inputs:
   image:
-    description: Fully qualified registry reference containing @sha256, or an exact local Docker sha256 image ID. Tag-only references are rejected.
+    description:
+      Fully qualified registry reference containing @sha256, or an exact
+      local Docker sha256 image ID. Tag-only references are rejected.
     required: true
   working-directory:
     description: Suite directory, absolute or relative to the repository root.
     default: .
   engine:
-    description: Test engine, auto, testcontainers-node or goss. Auto requires exactly one suite kind.
+    description: Test engine, auto, testcontainers-node or goss. Auto requires
+      exactly one suite kind.
     default: auto
   platform:
     description: |-
@@ -106,10 +109,13 @@ inputs:
 
 outputs:
   report-artifact-id:
-    description: Native report bundle, including diagnostic metadata and available test reports after failures.
+    description:
+      Native report bundle, including diagnostic metadata and available
+      test reports after failures.
     value: ${{ steps.reports.outputs.artifact-id }}
   diagnostic-artifact-id:
-    description: Engine and available container log artifact ID, including after failures and timeouts.
+    description: Engine and available container log artifact ID, including after
+      failures and timeouts.
     value: ${{ steps.upload-diagnostics.outputs.artifact-id }}
   validation:
     description: |-
@@ -155,12 +161,17 @@ runs:
           await test.resolve();
           core.setOutput('definition', test.reportDefinition(process.env.GITHUB_WORKSPACE, process.env.PATH_MAPPING));
 
-    - name: Register expected native reports
-      id: recording
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@2d27a658505a68fba050c44cb6a6d4d08a45e8f2 # PR #683 (unreleased)
+    - name: Prepare fresh report directory
+      id: prepare-reports
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
-        operation: prepare
-        definition: ${{ steps.prepare.outputs.definition }}
+        script: |
+          const fs = require('node:fs');
+          const path = require('node:path');
+          core.setOutput('report-directory', fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'ci-reports-')));
+          core.setOutput('definition', process.env.REPORT_DEFINITION);
+      env:
+        REPORT_DEFINITION: ${{ steps.prepare.outputs.definition }}
 
     - name: Run container tests
       id: run
@@ -178,12 +189,12 @@ runs:
 
     - name: Stage current native reports
       id: select-reports
-      if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
+      if: ${{ !cancelled() && steps.prepare-reports.outcome == 'success' }}
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
         ACTION_PATH: ${{ github.action_path }}
         TEST_STATE: ${{ steps.prepare.outputs.state }}
-        REPORT_DIRECTORY: ${{ steps.recording.outputs.report-directory }}
+        REPORT_DIRECTORY: ${{ steps.prepare-reports.outputs.report-directory }}
       with:
         script: |
           const path = require('node:path');
@@ -207,14 +218,17 @@ runs:
           const { ContainerTest } = await import(pathToFileURL(path.join(process.env.ACTION_PATH, 'dist/index.js')));
           ContainerTest.load(process.env.TEST_STATE).result(JSON.parse(process.env.REPORT_FILES));
 
-    - name: Retain and validate native evidence
+    - name: Prepare and retain reports
       id: reports
-      if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@2d27a658505a68fba050c44cb6a6d4d08a45e8f2 # PR #683 (unreleased)
+      if: ${{ !cancelled() && steps.prepare-reports.outcome == 'success' }}
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@2654703ceb0e0e04f240e8582f4b810bd1738f8d # PR #683 (unreleased)
       with:
-        operation: finalize
-        recording: ${{ steps.recording.outputs.recording }}
-        outcome: ${{ steps.run.outcome == 'success' && steps.select-reports.outcome == 'success' && steps.validate.outcome == 'success' && 'success' || 'failure' }}
+        definition: ${{ steps.prepare-reports.outputs.definition }}
+        directory: ${{ steps.prepare-reports.outputs.report-directory }}
+        outcome:
+          ${{ steps.run.outcome == 'success' && steps.select-reports.outcome ==
+          'success' && steps.validate.outcome == 'success' && 'success' ||
+          'failure' }}
 
     - name: Clean owned resources and tool files
       id: cleanup
