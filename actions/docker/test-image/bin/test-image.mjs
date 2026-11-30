@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { ContainerTest } from "../dist/index.js";
+import { ContainerReports, ContainerTest } from "../dist/index.js";
 
 const { values } = parseArgs({
 	options: {
@@ -36,7 +36,15 @@ try {
 		readFileSync(new URL("../tooling.json", import.meta.url)),
 	);
 	await test.run(tooling);
-	console.log(JSON.stringify(test.result(await test.reportFiles()), null, 2));
+	console.log(
+		JSON.stringify(
+			new ContainerReports(test.state).result(
+				await new ContainerReports(test.state).reportFiles(),
+			),
+			null,
+			2,
+		),
+	);
 } catch (error) {
 	console.error(error.message);
 	process.exitCode = 1;

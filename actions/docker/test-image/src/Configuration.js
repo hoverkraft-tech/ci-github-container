@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { Reports } from "./reports.js";
+import { Reports } from "./Reports.js";
 
 export class Configuration {
 	constructor(inputs, environment = process.env) {

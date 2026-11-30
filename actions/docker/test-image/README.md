@@ -2,6 +2,12 @@
 
 # ![Icon](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJmZWF0aGVyIGZlYXRoZXItY2hlY2stY2lyY2xlIiBjb2xvcj0iYmx1ZSI+PHBhdGggZD0iTTIyIDExLjA4VjEyYTEwIDEwIDAgMSAxLTUuOTMtOS4xNCI+PC9wYXRoPjxwb2x5bGluZSBwb2ludHM9IjIyIDQgMTIgMTQuMDEgOSAxMS4wMSI+PC9wb2x5bGluZT48L3N2Zz4=) GitHub Action: Docker - Test Image
 
+<div align="center">
+  <img src="../../../.github/logo.svg" width="60px" align="center" alt="Docker - Test Image" />
+</div>
+
+---
+
 <!-- header:end -->
 <!-- badges:start -->
 
@@ -55,7 +61,7 @@ Native JUnit reports and diagnostics are retained for seven days, including afte
 failures. Missing, stale, invalid, empty or all-skipped results fail validation.
 Producer jobs require actions: read and contents: read, with Git and source checked out.
 Prepare a fresh directory before running the suite; validate and retain reports
-after execution. Call common `ci-reports` once after all producer jobs using
+after execution. Call common `publish-ci-reports` once after all producer jobs using
 `job-results: toJSON(needs)`. A separate `CI complete` gate requires all producer
 jobs and report publication to succeed. No report plans or artifact IDs need forwarding.
 The action leaves annotations, summaries and comments to the terminal reporter and cleans only its own resources; cancellation
@@ -86,7 +92,7 @@ node actions/docker/test-image/bin/test-image.mjs \
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@4706911d3b2b109ac2ae9f9efd566363e49c02b8 # feat/unified-ci-reports
+- uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@c9f519911d8da51954e46cc38598060a0c03aab4 # feat/unified-ci-reports
   with:
     # Fully qualified registry reference containing @sha256, or an exact local Docker sha256 image ID. Tag-only references are rejected.
     # This input is required.

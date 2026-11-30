@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { Command } from "./command.js";
+import { Command } from "./Command.js";
 
 test("retains command diagnostics while propagating a nonzero exit", async (t) => {
 	const directory = mkdtempSync(path.join(tmpdir(), "test-image-command-"));

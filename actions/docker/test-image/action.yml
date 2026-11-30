@@ -42,7 +42,7 @@ description: |
   failures. Missing, stale, invalid, empty or all-skipped results fail validation.
   Producer jobs require actions: read and contents: read, with Git and source checked out.
   Prepare a fresh directory before running the suite; validate and retain reports
-  after execution. Call common `ci-reports` once after all producer jobs using
+  after execution. Call common `publish-ci-reports` once after all producer jobs using
   `job-results: toJSON(needs)`. A separate `CI complete` gate requires all producer
   jobs and report publication to succeed. No report plans or artifact IDs need forwarding.
   The action leaves annotations, summaries and comments to the terminal reporter and cleans only its own resources; cancellation
@@ -147,7 +147,7 @@ runs:
         script: |
           const path = require('node:path');
           const { pathToFileURL } = require('node:url');
-          const { ContainerTest } = await import(pathToFileURL(path.join(process.env.ACTION_PATH, 'dist/index.js')));
+          const { ContainerTest, ContainerReports } = await import(pathToFileURL(path.join(process.env.ACTION_PATH, 'dist/index.js')));
           const test = await ContainerTest.prepare({
             workingDirectory: process.env.DIRECTORY, image: process.env.IMAGE,
             engine: process.env.ENGINE, platform: process.env.PLATFORM,
@@ -157,9 +157,9 @@ runs:
           core.info(`Selected ${state.engine}: ${state.tests.join(', ')}`);
           core.setOutput('state', path.join(state.directory, 'state.json'));
           core.setOutput('diagnostics', path.join(state.directory, 'diagnostics'));
-          core.setOutput('diagnostic-name', `container-test-${state.attempt}-${state.group}-${state.id}`);
+          core.setOutput('diagnostic-name', `container-test-${state.attempt}-${state.id}`);
           await test.resolve();
-          core.setOutput('definition', test.reportDefinition(process.env.GITHUB_WORKSPACE, process.env.PATH_MAPPING));
+          core.setOutput('definition', new ContainerReports(test.state).reportDefinition(process.env.GITHUB_WORKSPACE, process.env.PATH_MAPPING));
 
     - name: Prepare fresh report directory
       id: prepare-reports
@@ -199,9 +199,9 @@ runs:
         script: |
           const path = require('node:path');
           const { pathToFileURL } = require('node:url');
-          const { ContainerTest } = await import(pathToFileURL(path.join(process.env.ACTION_PATH, 'dist/index.js')));
+          const { ContainerTest, ContainerReports } = await import(pathToFileURL(path.join(process.env.ACTION_PATH, 'dist/index.js')));
           const test = ContainerTest.load(process.env.TEST_STATE);
-          core.setOutput('json', await test.stageReports(process.env.REPORT_DIRECTORY));
+          core.setOutput('json', await new ContainerReports(test.state).stageReports(process.env.REPORT_DIRECTORY));
 
     - name: Validate executed test cases
       id: validate
@@ -215,13 +215,13 @@ runs:
         script: |
           const path = require('node:path');
           const { pathToFileURL } = require('node:url');
-          const { ContainerTest } = await import(pathToFileURL(path.join(process.env.ACTION_PATH, 'dist/index.js')));
-          ContainerTest.load(process.env.TEST_STATE).result(JSON.parse(process.env.REPORT_FILES));
+          const { ContainerTest, ContainerReports } = await import(pathToFileURL(path.join(process.env.ACTION_PATH, 'dist/index.js')));
+          new ContainerReports(ContainerTest.load(process.env.TEST_STATE).state).result(JSON.parse(process.env.REPORT_FILES));
 
     - name: Prepare and retain reports
       id: reports
       if: ${{ !cancelled() && steps.prepare-reports.outcome == 'success' }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@23aa1846c8c6d829f321984b6d0252ebc36b01ee # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@35b873ce5539326a7ac319b7161790d7a4c2e2dc # PR #683 (unreleased)
       with:
         definition: ${{ steps.prepare-reports.outputs.definition }}
         directory: ${{ steps.prepare-reports.outputs.report-directory }}
@@ -265,5 +265,5 @@ runs:
         script: |
           const path = require('node:path');
           const { pathToFileURL } = require('node:url');
-          const { ContainerTest } = await import(pathToFileURL(path.join(process.env.ACTION_PATH, 'dist/index.js')));
-          return ContainerTest.load(process.env.TEST_STATE).result(JSON.parse(process.env.REPORT_FILES));
+          const { ContainerTest, ContainerReports } = await import(pathToFileURL(path.join(process.env.ACTION_PATH, 'dist/index.js')));
+          return new ContainerReports(ContainerTest.load(process.env.TEST_STATE).state).result(JSON.parse(process.env.REPORT_FILES));
