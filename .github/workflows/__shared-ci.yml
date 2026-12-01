@@ -351,10 +351,7 @@ jobs:
       - test-workflow-docker-build-images-platforms-and-signing
       - test-workflow-docker-build-images-attestation
       - reports
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/check-jobs.yml@cb86863a77462f8837b38ad542b49ab36a825a85 # PR #683 (unreleased)
     permissions: {}
-    steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@35b873ce5539326a7ac319b7161790d7a4c2e2dc # PR #683 (unreleased)
-        with:
-          job-results: ${{ toJSON(needs) }}
+    with:
+      job-results: ${{ toJSON(needs) }}
