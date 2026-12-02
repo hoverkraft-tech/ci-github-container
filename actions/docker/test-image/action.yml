@@ -221,7 +221,7 @@ runs:
     - name: Prepare and retain reports
       id: reports
       if: ${{ !cancelled() && steps.prepare-reports.outcome == 'success' }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@35b873ce5539326a7ac319b7161790d7a4c2e2dc # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@438cd28e5a79d5f7c49a54675f34df175b96f5c2 # PR #683 (unreleased)
       with:
         definition: ${{ steps.prepare-reports.outputs.definition }}
         directory: ${{ steps.prepare-reports.outputs.report-directory }}
