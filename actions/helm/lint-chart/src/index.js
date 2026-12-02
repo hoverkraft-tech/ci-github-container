@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { extract, list } from "tar";
+import { extractSync, listSync } from "tar";
 import yaml from "yaml";
 
 const checksum = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -9,11 +9,10 @@ const checksum = (bytes) => createHash("sha256").update(bytes).digest("hex");
 function extractChart(archive, destination) {
 	const roots = new Set();
 	const files = new Set();
-	list({
+	listSync({
 		file: archive,
-		sync: true,
 		strict: true,
-		onReadEntry(entry) {
+		onEntry(entry) {
 			const name = entry.path.replace(/\/$/, "");
 			const parts = name.split("/");
 			if (
@@ -34,11 +33,10 @@ function extractChart(archive, destination) {
 		throw new Error("Expected one root chart containing Chart.yaml.");
 	}
 	fs.mkdirSync(destination);
-	extract({
+	extractSync({
 		file: archive,
 		cwd: destination,
 		strip: 1,
-		sync: true,
 		strict: true,
 	});
 }

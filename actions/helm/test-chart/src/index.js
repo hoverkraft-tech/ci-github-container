@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { extract } from "tar";
+import { extractSync } from "tar";
 import yaml from "yaml";
 
 const digest = (file) =>
@@ -32,10 +32,9 @@ function fingerprint(directory) {
 function unpack(archive, destination) {
 	const entries = new Set();
 	const roots = new Set();
-	extract({
+	extractSync({
 		file: archive,
 		cwd: destination,
-		sync: true,
 		strict: true,
 		filter(name, entry) {
 			const normalized = name.replace(/\/$/, "");
