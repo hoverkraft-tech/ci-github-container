@@ -310,7 +310,7 @@ jobs:
       - test-workflow-docker-build-images-multi-registry
       - test-workflow-docker-build-images-platforms-and-signing
       - test-workflow-docker-build-images-attestation
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@a57403ecded4ed077dc24a6574953f7c46e69224 # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@0ad84c70926a266244e95a652034fb098a4d5399 # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
