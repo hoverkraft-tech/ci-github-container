@@ -19,7 +19,7 @@ reports without publishing comments. One outer `ci-reports` job consolidates all
 results, including failures, and updates the CI summary and comment. A separate
 `CI complete` job requires all producers and reporting to succeed; it explicitly
 lists any jobs that may be skipped. See the
-[common reporting contract](https://github.com/hoverkraft-tech/ci-github-common/blob/feat/native-github-coverage/docs/usage/ci-reports.md).
+[common reporting contract](https://github.com/hoverkraft-tech/ci-github-common/blob/5.0.0/.github/workflows/publish-ci-reports.md).
 
 Dependency-free composite actions follow the same package and CI test pattern,
 and import ES modules directly from `src/` using `actions/github-script`. They do
