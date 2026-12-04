@@ -11,6 +11,7 @@ inputs:
   oci-registry:
     description: |
       OCI registry configuration used to pull, push and cache images.
+      Set empty to configure Docker tooling without registry authentication.
       Accepts either a registry hostname string (default format) or a JSON object.
       JSON example: `{"pull":"docker.io","pull:private":"ghcr.io","push":"ghcr.io"}`
     default: "ghcr.io"
@@ -325,6 +326,11 @@ runs:
               cacheRegistry: registries[0] ?? '',
               registryAuth,
             });
+            return;
+          }
+
+          if (!process.env.REGISTRY_INPUT?.trim()) {
+            setOutputs({});
             return;
           }
 
