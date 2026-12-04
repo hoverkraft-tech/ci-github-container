@@ -9,6 +9,33 @@ permissions: {}
 
 # jscpd:ignore-start
 jobs:
+  local-build:
+    name: Load and inspect an image without publication credentials
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: build
+        uses: $/actions/docker/build-image
+        with:
+          push: "false"
+          oci-registry-password: ""
+          context: .
+          dockerfile: tests/application/Dockerfile
+          target: base
+          platform: linux/amd64
+          image: local-test
+      - name: Verify the exact local image and absence of promotion metadata
+        env:
+          IMAGE_ID: ${{ steps.build.outputs.image-id }}
+          BUILT_IMAGE: ${{ steps.build.outputs.built-image }}
+        run: |
+          test -z "$BUILT_IMAGE"
+          test "$(docker image inspect --format '{{.Id}}' "$IMAGE_ID")" = "$IMAGE_ID"
+
   tests:
     name: Test for "docker/build-image" action
     runs-on: ubuntu-latest
