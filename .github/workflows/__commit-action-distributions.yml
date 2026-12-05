@@ -9,14 +9,14 @@ permissions: {}
 
 jobs:
   distributions:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/action-distributions.yml@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/action-distributions.yml@39d275501cf843d69e1a39123859b83b63ff5327 # PR #701 (unreleased)
     permissions:
       actions: read
       contents: read
       pull-requests: read
     with:
       pull-request-authors: |
-        ["dependabot", "renovate", {"login":"hoverkraft-bot[bot]","id":128996893,"branch-prefix":"renovate/"}]
+        ["dependabot", "renovate", "hoverkraft"]
       github-app-client-id: ${{ vars.CI_BOT_APP_CLIENT_ID }}
     secrets:
       github-app-key: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }}

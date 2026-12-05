@@ -5,7 +5,6 @@
 	},
 	"scripts": {
 		"test": "node --test",
-		"test:ci": "node $(test \"$CI_TEST_COVERAGE\" = true && printf %s --experimental-test-coverage) --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=\"$CI_REPORTS_DIR/junit.xml\" --test-reporter=lcov --test-reporter-destination=\"$CI_REPORTS_DIR/lcov.info\" --test",
 		"test:watch": "node --test --watch"
 	},
 	"private": true,

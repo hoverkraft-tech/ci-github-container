@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   test-action-distributions:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/test-action-distributions.yml@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/test-action-distributions.yml@39d275501cf843d69e1a39123859b83b63ff5327 # PR #701 (unreleased)
     permissions:
       actions: read
       contents: read
