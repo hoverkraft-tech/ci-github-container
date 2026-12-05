@@ -10,12 +10,16 @@ on: # yamllint disable-line rule:truthy
 permissions: {}
 
 jobs:
-  test-action-distributions:
-    name: Verify committed action distributions
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/test-action-distributions.yml@39d275501cf843d69e1a39123859b83b63ff5327 # PR #701 (unreleased)
+  continuous-integration:
+    name: Action package CI
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@144c1e37ac102c3ac52ffc96ab2f89786c4684b4 # PR #624 (unreleased)
     permissions:
       actions: read
       contents: read
+      packages: read
+      security-events: write
+    with:
+      code-ql: '{"languages":"javascript-typescript","config-file":".github/codeql/config.yml"}'
 
   lint:
     name: linter
@@ -28,28 +32,6 @@ jobs:
       pull-requests: write
       security-events: write
       statuses: write
-
-  test-action-docker-promote-images:
-    needs: lint
-    uses: $/.github/workflows/__test-action-docker-promote-images.yml
-    permissions:
-      actions: read
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-
-  test-action-docker-verify-images:
-    needs: lint
-    uses: $/.github/workflows/__test-action-docker-verify-images.yml
-    permissions:
-      actions: read
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
 
   test-action-docker-test-image:
     needs: lint
@@ -139,31 +121,9 @@ jobs:
       actions: read
       contents: read
 
-  test-action-helm-generate-docs:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-generate-docs.yml
-    permissions:
-      actions: read
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-
   test-action-helm-prepare-chart:
     needs: lint
     uses: $/.github/workflows/__test-action-helm-prepare-chart.yml
-    permissions:
-      actions: read
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-
-  test-action-helm-prepare-release:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-prepare-release.yml
     permissions:
       actions: read
       contents: read
@@ -286,10 +246,8 @@ jobs:
   reports:
     if: always()
     needs:
-      - test-action-distributions
+      - continuous-integration
       - lint
-      - test-action-docker-promote-images
-      - test-action-docker-verify-images
       - test-action-docker-test-image
       - test-action-docker-build-image
       - test-action-docker-create-images-manifests
@@ -300,9 +258,7 @@ jobs:
       - test-action-helm-parse-chart-uri
       - test-action-helm-sign-chart
       - test-action-helm-update-chart-values
-      - test-action-helm-generate-docs
       - test-action-helm-prepare-chart
-      - test-action-helm-prepare-release
       - test-action-helm-lint-chart
       - test-action-helm-release-chart
       - test-action-helm-test-chart
@@ -326,10 +282,8 @@ jobs:
     name: CI complete
     if: always()
     needs:
-      - test-action-distributions
+      - continuous-integration
       - lint
-      - test-action-docker-promote-images
-      - test-action-docker-verify-images
       - test-action-docker-test-image
       - test-action-docker-build-image
       - test-action-docker-create-images-manifests
@@ -340,9 +294,7 @@ jobs:
       - test-action-helm-parse-chart-uri
       - test-action-helm-sign-chart
       - test-action-helm-update-chart-values
-      - test-action-helm-generate-docs
       - test-action-helm-prepare-chart
-      - test-action-helm-prepare-release
       - test-action-helm-lint-chart
       - test-action-helm-release-chart
       - test-action-helm-test-chart

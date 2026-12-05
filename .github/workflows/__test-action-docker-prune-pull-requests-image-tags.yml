@@ -11,21 +11,6 @@ env:
   IMAGE_NAME: "test-prune-${{ github.run_number }}"
 
 jobs:
-  continuous-integration:
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@133df96fa31a002107174959beafa09808597051 # PR #624 (unreleased)
-    permissions:
-      actions: read
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-    with:
-      working-directory: actions/docker/prune-pull-requests-image-tags
-      build: ""
-      lint: ""
-      code-ql: '{"languages":"typescript","config-file":".github/codeql/config.yml"}'
-
   arrange-prepare-variables:
     name: Arrange - Prepare variables
     runs-on: ubuntu-latest
