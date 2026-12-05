@@ -57,12 +57,12 @@ imports and dependency licenses. See [ADR 0011](../adr/0011-skip-unchanged-helm-
 
 ## Automated dependency updates
 
-The [build caller](../../.github/workflows/__rebuild-action-distributions.yml)
-executes permitted dependency PRs with read-only credentials. The
+Normal CI builds each action and uploads its generated output before checking
+whether the committed distribution is stale. The
 [commit caller](../../.github/workflows/__commit-action-distributions.yml)
-validates the resulting artifact and current PR before writing generated files.
-It never executes PR code. Both callers use the same Common reusable workflow
-and explicit author presets.
+listens to normal PR CI, validates artifacts for every affected package and
+commits them together. It never executes PR code. A failed stale-output check
+can trigger repair; a failed build supplies no artifact and cannot be published.
 
 See the [shared distribution guide](https://github.com/hoverkraft-tech/ci-github-common/blob/main/.github/workflows/action-distributions.md)
 for App setup, immutable author identities and recovery. New packages must reach
