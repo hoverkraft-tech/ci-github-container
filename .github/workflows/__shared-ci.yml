@@ -12,7 +12,7 @@ permissions: {}
 jobs:
   continuous-integration:
     name: Action package CI
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@144c1e37ac102c3ac52ffc96ab2f89786c4684b4 # PR #624 (unreleased)
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@aa6ffd4076e98981c049e0774afec68d275787c2 # PR #624 (unreleased)
     permissions:
       actions: read
       contents: read
