@@ -34,16 +34,16 @@ native npm commands for intentional upgrades; fixture packages remain independen
 
 Each action retains its dedicated integration workflow. Source tests use the
 Node.js test preset, which configures native reports and optional coverage.
-The workflow supplies native test-selection or coverage-scope arguments when
-needed; packages do not repeat reporter commands or report paths.
+The normal package scripts supply test selection and coverage scope; packages
+do not repeat reporter commands or report paths.
 One outer `publish-ci-reports.yml` job publishes retained evidence. A separate
 completion gate checks producer and publication outcomes.
 
-Common's shared distribution test workflow discovers root and `actions/**`
-packages with an action manifest and a build script. It rebuilds once on the host
-and verifies all generated changes. Host and container jobs then execute an
-isolated copy of the committed bundle. Source tests own coverage; these bundle
-checks verify packaging and runtime dependency isolation.
+One Node.js `continuous-integration.yml` call discovers action packages and runs
+source tests, optional lint and builds. It verifies committed distributions and
+executes isolated bundles on the host and in a Node container. Repository
+security checks run once. Keep test selection and coverage scope in the normal
+package script; CI adds reporters and retains native reports.
 
 Contract tests load `process.env.ACTION_ENTRYPOINT` when supplied and source
 otherwise. The isolation action defaults to the package's `test` script; declare
