@@ -343,7 +343,7 @@ jobs:
           for IMAGE_TAG in $(echo "$BUILT_IMAGES" | jq -r --arg image_name "$IMAGE_NAME" '.[$image_name].images[]'); do
             docker pull "$IMAGE_TAG"
 
-            if ! MANIFEST=$(docker manifest inspect "$IMAGE_TAG"); then
+            if ! MANIFEST=$(docker buildx imagetools inspect --raw "$IMAGE_TAG"); then
               echo "Failed to inspect manifest for image: ${IMAGE_TAG}"
               exit 1
             fi
@@ -354,7 +354,7 @@ jobs:
             for DIGEST in $(echo "$MANIFEST" | jq -r '.manifests[].digest'); do
               IMAGE_MANIFEST="ghcr.io/hoverkraft-tech/ci-github-container/$IMAGE_NAME@$DIGEST"
               docker pull "$IMAGE_MANIFEST"
-              if ! docker manifest inspect "$IMAGE_MANIFEST" > /dev/null; then
+              if ! docker buildx imagetools inspect "$IMAGE_MANIFEST" > /dev/null; then
                 echo "Failed to inspect manifest for image: ${IMAGE_MANIFEST}"
                 exit 1
               fi
