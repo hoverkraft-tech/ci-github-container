@@ -11,15 +11,31 @@ permissions: {}
 
 jobs:
   continuous-integration:
-    name: Action package CI
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@aa6ffd4076e98981c049e0774afec68d275787c2 # PR #624 (unreleased)
+    name: CI (${{ matrix.directory }})
+    strategy:
+      fail-fast: false
+      matrix:
+        directory:
+          - actions/docker/promote-images
+          - actions/docker/prune-pull-requests-image-tags
+          - actions/docker/test-image
+          - actions/docker/verify-images
+          - actions/helm/generate-docs
+          - actions/helm/lint-chart
+          - actions/helm/prepare-chart
+          - actions/helm/prepare-release
+          - actions/helm/release-chart
+          - actions/helm/test-chart
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@1ca39658072b3e4c40c71fb39c957118b7b73077 # PR #624 (unreleased)
     permissions:
       actions: read
       contents: read
       packages: read
       security-events: write
     with:
-      code-ql: '{"languages":"javascript-typescript","config-file":".github/codeql/config.yml"}'
+      working-directory: ${{ matrix.directory }}
+      code-ql: ${{ strategy.job-index == 0 && '{"languages":"javascript-typescript","config-file":".github/codeql/config.yml"}' || '' }}
+      dependency-review: ${{ strategy.job-index == 0 }}
 
   lint:
     name: linter

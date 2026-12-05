@@ -39,8 +39,9 @@ do not repeat reporter commands or report paths.
 One outer `publish-ci-reports.yml` job publishes retained evidence. A separate
 completion gate checks producer and publication outcomes.
 
-One Node.js `continuous-integration.yml` call discovers action packages and runs
-source tests, optional lint and builds. It verifies committed distributions and
+One native GitHub matrix in `__shared-ci.yml` lists the action package directories
+and calls Node.js `continuous-integration.yml` for each. Add new packages to that
+list. The shared workflow runs source tests, optional lint and builds. It verifies committed distributions and
 executes isolated bundles on the host and in a Node container. Repository
 security checks run once. Keep test selection and coverage scope in the normal
 package script; CI adds reporters and retains native reports.
