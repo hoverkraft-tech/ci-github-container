@@ -206,7 +206,7 @@ jobs:
             exit 1
           fi
 
-          if ! docker manifest inspect "$IMAGE"; then
+          if ! docker buildx imagetools inspect "$IMAGE"; then
             echo "Failed to inspect $IMAGE"
             exit 1
           fi
@@ -292,7 +292,7 @@ jobs:
             exit 1
           fi
 
-          if ! docker manifest inspect "$IMAGE"; then
+          if ! docker buildx imagetools inspect "$IMAGE"; then
             echo "Failed to inspect $IMAGE"
             exit 1
           fi
@@ -390,7 +390,7 @@ jobs:
             exit 1
           fi
 
-          if ! docker manifest inspect "$IMAGE"; then
+          if ! docker buildx imagetools inspect "$IMAGE"; then
             echo "Failed to inspect $IMAGE"
             exit 1
           fi
@@ -469,7 +469,7 @@ jobs:
             exit 1
           fi
 
-          if ! docker manifest inspect "$IMAGE"; then
+          if ! docker buildx imagetools inspect "$IMAGE"; then
             echo "Failed to inspect $IMAGE"
             exit 1
           fi
