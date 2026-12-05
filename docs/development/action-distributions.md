@@ -1,63 +1,69 @@
-# Action distributions
+# Action development
 
-Bundled action packages declare `build`, `check:dist` and `test:distribution` in
-their own `package.json`. CI discovers these packages at the repository root or
-under `actions/`, including nested actions. Adding a package requires no path list
-in CI, rebuild callers, linter exclusions or Git attributes.
+Use a supported Node.js version satisfying the action packages' engine requirements, npm and Docker.
 
-Packages with maintained JavaScript use ES modules under `src/`, with `*.test.js` beside their
-source. Each package owns its lockfile and the `test`, `test:watch` and `test:ci`
-scripts. The CI script writes native JUnit and LCOV into the fresh
-`CI_REPORTS_DIR` supplied by the test action. Enable coverage only when
-`CI_TEST_COVERAGE=true`, and measure the package's maintained source files.
-Keep source tests, bundle checks and public-action integration checks separate.
+```sh
+make setup
+make test
+make build
+make lint
+```
 
-Use the Node.js `continuous-integration` workflow for each package's `test:ci`,
-with explicit native report selectors and job permissions. Disable build and
-lint while retaining CodeQL and dependency review. Producers validate and retain
-reports without publishing comments. One outer `ci-reports` job consolidates all
-results, including failures, and updates the CI summary and comment. A separate
-`CI complete` job requires all producers and reporting to succeed; it explicitly
-lists any jobs that may be skipped. See the
-[common reporting contract](https://github.com/hoverkraft-tech/ci-github-common/blob/5.0.0/.github/workflows/publish-ci-reports.md).
+`make setup` installs locked action dependencies with lifecycle scripts disabled.
+`make test` runs source tests; `make build` runs each available build script.
+Commit source, lockfiles and complete generated `dist` directories together.
+`make ci` installs dependencies, tests, verifies committed distributions and lints.
+It fails on modified, staged, deleted or untracked distribution files and never
+applies dependency or lint fixes. Use `make lint-fix` explicitly for formatting.
+Use `make deps-audit` to inspect dependency advisories without rewriting lockfiles.
 
-Dependency-free composite actions follow the same package and CI test pattern,
-and import ES modules directly from `src/` using `actions/github-script`. They do
-not need a bundle. Omit `build`, `check:dist` and `test:distribution` for these
-packages; distribution discovery selects only packages that declare the build
-and distribution check scripts.
-
-For bundled source or dependency changes, run these commands in the package directory:
+For one action, use native commands from its directory:
 
 ```sh
 npm ci --ignore-scripts
-npm run build
 npm test
+npm run build
 ```
 
-Commit source, lockfile and the complete generated `dist` directory together.
-After staging generated output, `npm run check:dist` rebuilds it and rejects
-modified or untracked files. Do not edit bundles or license notices manually.
+Run `build` only for packages that declare it. Keep each action's lockfile and
+build logic local, including license notices and required copied assets.
+Dependency-free helpers need no bundler. Use the existing dependency updater or
+native npm commands for intentional upgrades; fixture packages remain independent.
 
-The shared distribution test workflow runs `check:dist` and isolated bundle
-contract tests on a host and in a Node.js container. Each package's
-`test:distribution` script selects its own behavior tests. Those tests load
-`process.env.ACTION_ENTRYPOINT` when supplied, falling back to source locally.
-The shared test action supplies an isolated `dist/index.js`, clears external module
-lookup settings, propagates failures and removes the copy after every run.
-The documentation formatter uses esbuild to preserve caller config/plugin imports
-and ncc to collect dependency licenses; its package exposes the same build/check/test
-commands. See [ADR 0011](../adr/0011-skip-unchanged-helm-documentation.md#bundle-formatting-tools).
+## CI responsibilities
 
-No repository-level test runner is needed. Keep assertions for errors and
-caller-owned files in the action's tests; security checks remain enabled.
+Each action retains its dedicated integration workflow. Source tests use the
+Node.js test preset, which configures native reports and optional coverage.
+The workflow supplies native test-selection or coverage-scope arguments when
+needed; packages do not repeat reporter commands or report paths.
+One outer `publish-ci-reports.yml` job publishes retained evidence. A separate
+completion gate checks producer and publication outcomes.
 
-Allowed dependency PRs use the shared
-[distribution automation](https://github.com/hoverkraft-tech/ci-github-common/blob/main/.github/workflows/action-distributions.md)
-to regenerate bundles and licenses in the same PR. Both the
-[build caller](../../.github/workflows/__rebuild-action-distributions.yml) and
-[commit caller](../../.github/workflows/__commit-action-distributions.yml) use
-package discovery from default-branch manifests and configure allowed authors.
-The shared guide owns App setup, Renovate author handling and recovery instructions.
-New packages must reach the default branch before the writer can update them;
-normal distribution CI validates them in their introducing PR.
+Common's shared distribution test workflow discovers root and `actions/**`
+packages with an action manifest and a build script. It rebuilds once on the host
+and verifies all generated changes. Host and container jobs then execute an
+isolated copy of the committed bundle. Source tests own coverage; these bundle
+checks verify packaging and runtime dependency isolation.
+
+Contract tests load `process.env.ACTION_ENTRYPOINT` when supplied and source
+otherwise. The isolation action defaults to the package's `test` script; declare
+`test:distribution` only to select a different suite. It clears external module
+lookup settings, propagates failures and removes its temporary copy on failure
+as well as success. Do not edit bundles or generated license notices manually.
+
+The documentation formatter keeps its specialized build for caller config/plugin
+imports and dependency licenses. See [ADR 0011](../adr/0011-skip-unchanged-helm-documentation.md#bundle-formatting-tools).
+
+## Automated dependency updates
+
+The [build caller](../../.github/workflows/__rebuild-action-distributions.yml)
+executes permitted dependency PRs with read-only credentials. The
+[commit caller](../../.github/workflows/__commit-action-distributions.yml)
+validates the resulting artifact and current PR before writing generated files.
+It never executes PR code. Both callers use the same Common reusable workflow
+and explicit author presets.
+
+See the [shared distribution guide](https://github.com/hoverkraft-tech/ci-github-common/blob/main/.github/workflows/action-distributions.md)
+for App setup, immutable author identities and recovery. New packages must reach
+the default branch before the writer can update them; ordinary distribution CI
+validates them in their introducing PR.

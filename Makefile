@@ -1,4 +1,10 @@
-.PHONY: help npm-update
+GIT_COMMON_DIR := $(shell git rev-parse --path-format=absolute --git-common-dir)
+
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
+.PHONY: help lint lint-fix test-build-application test-ct-install setup test build check-distributions deps-audit ci
+
+ACTION_PACKAGES := $(sort $(patsubst %/package.json,%,$(shell find actions -name node_modules -prune -o -name dist -prune -o -name package.json -print)))
 
 help: ## Display help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
@@ -16,35 +22,6 @@ lint-fix: ## Execute linting and fix
 		-e FIX_BIOME_LINT=true \
 		-e FIX_BIOME_FORMAT=true \
 	)
-
-npm-audit-fix: ## Execute npm audit fix
-	@set -uo pipefail; \
-	overall_status=0; \
-	packages="$$(find actions -type f -name package.json -not -path '*/node_modules/*' -not -path '*/dist/*' -print | sort)"; \
-	echo "Running npm audit fix for package.json files under actions/ ..."; \
-	for pkg in $$packages; do \
-		pkg_dir="$$(dirname "$$pkg")"; \
-		echo "---"; \
-		npm install --prefix "$$pkg_dir"; \
-		echo "npm audit fix in $$pkg_dir"; \
-		if ! npm --prefix "$$pkg_dir" audit fix; then \
-			overall_status=1; \
-		fi; \
-	done; \
-	exit $$overall_status
-
-npm-update: ## Interactively update npm dependencies in action packages
-	@set -eu; \
-	packages="$$(find actions -type f -name package.json -not -path '*/node_modules/*' -not -path '*/dist/*' -print | sort)"; \
-	for pkg in $$packages; do \
-		pkg_dir="$$(dirname "$$pkg")"; \
-		echo "Updating npm dependencies in $$pkg_dir"; \
-		npx --yes npm-check-updates@latest --cwd "$$pkg_dir" --interactive --install always; \
-	done
-
-ci: ## Execute CI tasks
-	$(MAKE) npm-audit-fix || true
-	$(MAKE) lint-fix
 
 test-build-application: ## Build the test application image
 	@docker buildx build \
@@ -76,16 +53,48 @@ test-ct-install: ## Run ct install to install the test application
 	helm repo remove valkey-io >/dev/null 2>&1 || true; \
 	ct install --config ct.yaml --namespace "$$NAMESPACE" --helm-extra-set-args "--set=namespace=$$NAMESPACE,image.registry=ghcr.io,image.repository=hoverkraft-tech/ci-github-container/application-test,image.tag=0.1.0,image.digest=,image.pullPolicy=IfNotPresent,application.healthCheckPath=/health/check"
 
+setup: ## Install locked action development dependencies
+	$(call run_npm_for_packages,ci --ignore-scripts --no-audit --no-fund)
+
+test: ## Run action source tests
+	$(call run_npm_for_packages,test)
+
+build: ## Rebuild action distributions where present
+	$(call run_npm_for_packages,run --if-present build)
+
+check-distributions: build ## Verify committed distributions match their source
+	@set -eu; changes="$$(git status --porcelain --untracked-files=all -- ':(glob)actions/**/dist/**')"; \
+	if [ -n "$$changes" ]; then \
+		printf '%s\n' "$$changes"; \
+		echo 'Run make build and commit the generated distributions.' >&2; \
+		exit 1; \
+	fi
+
+deps-audit: ## Check action dependencies without changing lockfiles
+	$(call run_npm_for_packages,audit)
+
+ci: ## Install dependencies and run checks without applying fixes
+	$(MAKE) setup
+	$(MAKE) test
+	$(MAKE) check-distributions
+	$(MAKE) lint
+
 define run_linter
 	DEFAULT_WORKSPACE="$(CURDIR)"; \
-	LINTER_IMAGE="linter:latest"; \
+	LINTER_IMAGE="ci-github-container-linter:local"; \
 	VOLUME="$$DEFAULT_WORKSPACE:$$DEFAULT_WORKSPACE"; \
+	DEFAULT_BRANCH="$$(git -C "$$DEFAULT_WORKSPACE" rev-parse --abbrev-ref HEAD)"; \
 	docker build --platform=linux/amd64 --build-arg UID=$(shell id -u) --build-arg GID=$(shell id -g) --tag $$LINTER_IMAGE .; \
 	docker run \
+		-v "$(GIT_COMMON_DIR):$(GIT_COMMON_DIR):ro" \
 		--platform=linux/amd64 \
 		-v $$VOLUME \
 		--rm \
+		-e RUN_LOCAL=true \
+		-e IGNORE_GITIGNORED_FILES=true \
+		-e USE_FIND_ALGORITHM=false \
 		-e DEFAULT_WORKSPACE="$$DEFAULT_WORKSPACE" \
+		-e DEFAULT_BRANCH="$$DEFAULT_BRANCH" \
 		-e FILTER_REGEX_INCLUDE="$(filter-out $@,$(MAKECMDGOALS))" \
 		$(1) \
 		$$LINTER_IMAGE
@@ -94,5 +103,14 @@ endef
 #############################
 # Argument fix workaround
 #############################
+ifneq ($(filter lint lint-fix,$(firstword $(MAKECMDGOALS))),)
 %:
 	@:
+endif
+
+define run_npm_for_packages
+	@set -eu; \
+	for directory in $(ACTION_PACKAGES); do \
+		npm --prefix "$$directory" $(1); \
+	done
+endef

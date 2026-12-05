@@ -153,8 +153,10 @@ make ci                   # Run all CI checks
 # Linting helpers
 make lint                 # Run the dockerized Super Linter
 make lint-fix             # Attempt auto-fixes for lint findings
-make npm-audit-fix        # Fix npm audit issues in action packages
-make npm-update           # Interactively update npm dependencies in action packages
+make setup                # Install locked action dependencies
+make test                 # Run action source tests
+make build                # Rebuild action distributions
+make deps-audit           # Inspect dependency advisories
 
 # Container & Helm validation helpers
 make test-build-application  # Build and push the sample test application image
