@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readdirSync,
@@ -9,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { Reports } from "./reports.js";
+import { Reports } from "./Reports.js";
 
 export class Configuration {
 	constructor(inputs, environment = process.env) {
@@ -75,6 +76,42 @@ export class Configuration {
 		return [os, normalized, variant].filter(Boolean).join("/");
 	}
 
+	static dockerArgs(directory) {
+		const file = path.join(directory, "docker-args");
+		if (!existsSync(file)) return [];
+		const args = readFileSync(file, "utf8")
+			.split(/\r?\n/)
+			.map((line) => line.trim())
+			.filter((line) => line && !line.startsWith("#"));
+		for (const arg of args) {
+			if (
+				arg === "--read-only" ||
+				/^--cap-drop=[A-Z_]+$/.test(arg) ||
+				/^--security-opt=no-new-privileges(?:=true)?$/.test(arg)
+			)
+				continue;
+			const tmpfs = /^--tmpfs=(\/[a-zA-Z0-9_./-]+):([a-zA-Z0-9_,=.-]+)$/.exec(
+				arg,
+			);
+			if (tmpfs) {
+				const target = tmpfs[1];
+				if (
+					target === path.posix.normalize(target) &&
+					target !== "/" &&
+					target !== "/goss-bin" &&
+					!target.startsWith("/goss-bin/") &&
+					target !== "/goss" &&
+					!target.startsWith("/goss/")
+				)
+					continue;
+			}
+			throw new Error(
+				`Unsupported docker-args entry: ${arg}. Use --read-only, --cap-drop=..., --security-opt=no-new-privileges or --tmpfs=/path:options; /goss and /goss-bin are reserved.`,
+			);
+		}
+		return args;
+	}
+
 	async prepare() {
 		const { inputs, environment } = this;
 		const workingDirectory = realpathSync(inputs.workingDirectory || ".");
@@ -90,6 +127,21 @@ export class Configuration {
 			workingDirectory,
 			inputs.engine || "auto",
 		);
+		const dockerArgs = Configuration.dockerArgs(workingDirectory);
+		if (
+			selection.engine !== "goss" &&
+			existsSync(path.join(workingDirectory, "docker-args"))
+		)
+			throw new Error(
+				"docker-args applies only to Goss suites; configure Testcontainers in the native suite.",
+			);
+		if (
+			selection.engine === "goss" &&
+			existsSync(path.join(workingDirectory, "goss_wait.yaml"))
+		)
+			throw new Error(
+				"goss_wait.yaml is not executed. Keep startup, readiness and cleanup in a goss.yaml command or script, then remove this file.",
+			);
 		const timeout = String(inputs.timeout || "300");
 		if (!/^[1-9][0-9]*$/.test(timeout) || Number(timeout) > 3600)
 			throw new Error("timeout must be an integer from 1 to 3600 seconds.");
@@ -99,11 +151,6 @@ export class Configuration {
 		)
 			throw new Error(
 				"platform must be linux/amd64 or linux/arm64, optionally with a variant.",
-			);
-		const group = inputs.reportGroup || environment.GITHUB_JOB || "local";
-		if (!/^[\w-]+$/.test(group))
-			throw new Error(
-				"report-group must be a job ID containing letters, numbers, underscores or hyphens.",
 			);
 		const baseline = {};
 		if (inputs.reportFile)
@@ -121,6 +168,7 @@ export class Configuration {
 			mkdirSync(path.join(directory, child));
 		return {
 			...selection,
+			dockerArgs,
 			image: inputs.image,
 			identityKind,
 			workingDirectory,
@@ -128,7 +176,6 @@ export class Configuration {
 			id,
 			timeout: Number(timeout),
 			requestedPlatform: inputs.platform || "",
-			group,
 			attempt: environment.GITHUB_RUN_ATTEMPT || "1",
 			run: environment.GITHUB_RUN_ID || "local",
 			reportFile: inputs.reportFile || "",

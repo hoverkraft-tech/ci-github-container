@@ -296,7 +296,7 @@ jobs:
 
       - name: Assert - Cloned tag exists in registry
         run: |
-          docker manifest inspect ghcr.io/hoverkraft-tech/ci-github-container/test-create-manifests-clone-tag:1.0.0 >/dev/null
+          docker buildx imagetools inspect ghcr.io/hoverkraft-tech/ci-github-container/test-create-manifests-clone-tag:1.0.0 >/dev/null
 
       - name: Assert - Cloned image digest and tag
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

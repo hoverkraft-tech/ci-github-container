@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { create } from "tar";
+import { createSync } from "tar";
 
 const { lintChart } = await import(
 	process.env.ACTION_ENTRYPOINT
@@ -29,12 +29,11 @@ function fixture(t) {
 	fs.writeFileSync(path.join(chart, "values.yaml"), "replicaCount: 1\n");
 	const archive = path.join(directory, "prepared chart.tgz");
 	const pack = (files = ["source"]) => {
-		create(
+		createSync(
 			{
 				file: archive,
 				cwd: directory,
 				gzip: true,
-				sync: true,
 				preservePaths: true,
 			},
 			files,
@@ -165,12 +164,11 @@ test("rejects unsafe entries and ambiguous chart roots before extraction", async
 	);
 	fs.unlinkSync(path.join(f.chart, "link"));
 	fs.writeFileSync(path.join(f.directory, "unexpected.txt"), "caller-owned\n");
-	create(
+	createSync(
 		{
 			file: f.archive,
 			cwd: f.chart,
 			gzip: true,
-			sync: true,
 			preservePaths: true,
 		},
 		["../unexpected.txt"],
