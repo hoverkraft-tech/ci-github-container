@@ -36,10 +36,11 @@ Each action retains its dedicated integration workflow. Source tests use the
 Node.js test preset, which configures native reports and optional coverage.
 The normal package scripts supply test selection and coverage scope; packages
 do not repeat reporter commands or report paths.
-One outer `publish-ci-reports.yml` job publishes retained evidence. A separate
-completion gate checks producer and publication outcomes.
+`__shared-ci.yml` calls `__checks.yml` and publishes its retained evidence once
+through `publish-ci-reports.yml`. A separate completion gate checks producer and
+publication outcomes. The checks workflow exposes all job results automatically.
 
-One native GitHub matrix in `__shared-ci.yml` lists the action package directories
+One native GitHub matrix in `__checks.yml` lists the action package directories
 and calls Node.js `continuous-integration.yml` for each. Add new packages to that
 list. The shared workflow runs source tests, optional lint and builds. It verifies committed distributions and
 executes isolated bundles on the host and in a Node container. Repository
