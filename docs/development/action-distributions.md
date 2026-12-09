@@ -40,12 +40,13 @@ do not repeat reporter commands or report paths.
 through `publish-ci-reports.yml`. A separate completion gate checks producer and
 publication outcomes. The checks workflow exposes all job results automatically.
 
-One native GitHub matrix in `__checks.yml` lists the action package directories
-and calls Node.js `continuous-integration.yml` for each. Add new packages to that
-list. The shared workflow runs source tests, optional lint and builds. It verifies committed distributions and
-executes isolated bundles on the host and in a Node container. Repository
-security checks run once. Keep test selection and coverage scope in the normal
-package script; CI adds reporters and retains native reports.
+Native matrices in `__checks.yml` list each package once. Bundled actions call
+Node.js `action-ci.yml`; other packages call generic `continuous-integration.yml`.
+Action CI delegates source tests, lint and the build to generic CI, then consumes
+its build artifact for collection and freshness checks without rebuilding.
+Separate host and Node.js container jobs test the committed bundle in isolation.
+Repository security checks run once. Keep test selection and coverage scope in
+the normal package script; CI adds reporters and retains native reports.
 
 Contract tests load `process.env.ACTION_ENTRYPOINT` when supplied and source
 otherwise. The isolation action defaults to the package's `test` script; declare
