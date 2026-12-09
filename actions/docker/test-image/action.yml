@@ -128,7 +128,7 @@ runs:
   using: composite
   steps:
     - id: directory
-      uses: hoverkraft-tech/ci-github-common/actions/working-directory@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+      uses: hoverkraft-tech/ci-github-common/actions/working-directory@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
       with:
         working-directory: ${{ inputs.working-directory }}
     - name: Prepare container tests
@@ -221,7 +221,7 @@ runs:
     - name: Prepare and retain reports
       id: reports
       if: ${{ !cancelled() && steps.prepare-reports.outcome == 'success' }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
       with:
         definition: ${{ steps.prepare-reports.outputs.definition }}
         directory: ${{ steps.prepare-reports.outputs.report-directory }}
