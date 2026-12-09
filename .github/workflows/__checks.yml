@@ -22,15 +22,9 @@ jobs:
         directory:
           - actions/docker/promote-images
           - actions/docker/prune-pull-requests-image-tags
-          - actions/docker/test-image
           - actions/docker/verify-images
-          - actions/helm/generate-docs
-          - actions/helm/lint-chart
-          - actions/helm/prepare-chart
-          - actions/helm/prepare-release
           - actions/helm/release-chart
-          - actions/helm/test-chart
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@95420be2b4dc2e832b3e754d8b3779309a4259b2 # 4.0.0
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@717dfa7f8ab67d8fbc27888d00995cc499f157f5 # PR #637
     permissions:
       actions: read
       contents: read
@@ -40,6 +34,28 @@ jobs:
       working-directory: ${{ matrix.directory }}
       code-ql: ${{ strategy.job-index == 0 && '{"languages":"javascript-typescript","config-file":".github/codeql/config.yml"}' || '' }}
       dependency-review: ${{ strategy.job-index == 0 }}
+
+  action-ci:
+    name: Action CI (${{ matrix.directory }})
+    strategy:
+      fail-fast: false
+      matrix:
+        directory:
+          - actions/docker/test-image
+          - actions/helm/generate-docs
+          - actions/helm/lint-chart
+          - actions/helm/prepare-chart
+          - actions/helm/prepare-release
+          - actions/helm/test-chart
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/action-ci.yml@717dfa7f8ab67d8fbc27888d00995cc499f157f5 # PR #637
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
+    with:
+      working-directory: ${{ matrix.directory }}
+      repository-checks: false
 
   lint:
     name: linter
