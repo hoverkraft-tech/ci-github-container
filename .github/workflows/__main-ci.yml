@@ -88,7 +88,7 @@ jobs:
 
   release:
     needs: ci
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/release-actions.yml@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/release-actions.yml@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
     permissions:
       contents: read
     with:
@@ -111,7 +111,7 @@ jobs:
   sync-docs:
     needs: release
     if: (github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch) && needs.release.outputs.artifact-id
-    uses: hoverkraft-tech/public-docs/.github/workflows/sync-docs-dispatcher.yml@f3c9291760d927e6214e8d5f0a376af2d537c369 # 0.4.0
+    uses: hoverkraft-tech/public-docs/.github/workflows/sync-docs-dispatcher.yml@d626fd35d8ee0b8edc15def6ece6aa010993d722 # 0.5.1
     permissions:
       contents: read
     with:
