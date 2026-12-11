@@ -34,7 +34,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: hoverkraft-tech/ci-github-common/actions/checkout@f165c0ca3e88604611481e1408ace1e0e3a5ee47 # 4.3.1
+    - uses: hoverkraft-tech/ci-github-common/actions/checkout@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
       with:
         fetch-depth: "0"
 
@@ -58,7 +58,7 @@ runs:
 
     - id: plan
       if: steps.inspect.outputs.status == 'plan'
-      uses: hoverkraft-tech/ci-github-publish/actions/release/plan@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+      uses: hoverkraft-tech/ci-github-publish/actions/release/plan@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
       with:
         target-ref: ${{ github.sha }}
         force: ${{ github.event_name == 'workflow_dispatch' && inputs.force == 'true' }}
