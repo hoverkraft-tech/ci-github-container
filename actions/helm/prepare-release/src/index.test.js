@@ -3,14 +3,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
 
-const { ChartRelease } = await import(
-	process.env.ACTION_ENTRYPOINT
-		? pathToFileURL(process.env.ACTION_ENTRYPOINT)
-		: new URL("./index.js", import.meta.url)
-);
+const { ChartRelease } = await import(new URL("./index.js", import.meta.url));
 
 function fixture(t) {
 	const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "chart-release-"));

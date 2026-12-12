@@ -13,8 +13,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-const entrypoint =
-	process.env.ACTION_ENTRYPOINT || path.join(import.meta.dirname, "index.js");
+const entrypoint = path.join(import.meta.dirname, "index.js");
 const { Configuration, ContainerTest, ContainerReports, Reports, Tooling } =
 	await import(pathToFileURL(entrypoint));
 const image = `sha256:${"a".repeat(64)}`;

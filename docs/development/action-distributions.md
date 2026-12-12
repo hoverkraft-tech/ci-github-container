@@ -40,22 +40,19 @@ do not repeat reporter commands or report paths.
 through `publish-ci-reports.yml`. A separate completion gate checks producer and
 publication outcomes. The checks workflow exposes all job results automatically.
 
-Native matrices in `__checks.yml` list each package once. Bundled actions call
-Node.js `action-ci.yml`; other packages call generic `continuous-integration.yml`.
-Action CI delegates source tests, lint and the build to generic CI, then consumes
-its build artifact for collection and freshness checks without rebuilding.
-Separate host and Node.js container jobs test the committed bundle in isolation.
-Repository security checks run once. Keep test selection and coverage scope in
-the normal package script; CI adds reporters and retains native reports.
+Every package in the native matrix calls the generic Node.js
+`continuous-integration.yml`. Bundled packages request the ordinary build artifact
+with `build: '{"artifact":"dist"}'`. Package scripts define build, lint and tests;
+repository security checks run once. Dedicated action integration workflows
+exercise the committed bundles through their public action interfaces.
 
-Contract tests load `process.env.ACTION_ENTRYPOINT` when supplied and source
-otherwise. The isolation action defaults to the package's `test` script; declare
-`test:distribution` only to select a different suite. It clears external module
-lookup settings, propagates failures and removes its temporary copy on failure
-as well as success. Do not edit bundles or generated license notices manually.
-
-The documentation formatter keeps its specialized build for caller config/plugin
-imports and dependency licenses. See [ADR 0011](../adr/0011-skip-unchanged-helm-documentation.md#bundle-formatting-tools).
+After the package matrix, Common's existing `action-distributions.yml` compares
+those build artifacts with committed output, including added and deleted chunks.
+It neither rebuilds nor uploads another artifact. Its trusted `workflow_run`
+caller can commit the same output for authorized dependency PRs. Test and build
+jobs receive no writer credentials. See the
+[distribution workflow](https://github.com/hoverkraft-tech/ci-github-common/blob/main/.github/workflows/action-distributions.md)
+for setup, path restrictions and recovery.
 
 ## Automated dependency updates
 

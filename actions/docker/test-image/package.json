@@ -14,7 +14,6 @@
 	"scripts": {
 		"build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && ncc build src/index.js --out dist --target es2022 --no-cache --license licenses.txt",
 		"test": "node --test src/*.test.js",
-		"test:watch": "node --test --watch src/*.test.js",
-		"test:distribution": "node --test src/contract.test.js"
+		"test:watch": "node --test --watch src/*.test.js"
 	}
 }
