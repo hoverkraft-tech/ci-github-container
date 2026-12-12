@@ -180,7 +180,7 @@ runs:
           core.info(required ? 'Generate Helm documentation.' : 'Helm documentation inputs are unchanged since successful CI.');
 
     - if: ${{ steps.changes.outputs.required == 'true' && (inputs.checkout-ref != '') }}
-      uses: hoverkraft-tech/ci-github-common/actions/checkout@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+      uses: hoverkraft-tech/ci-github-common/actions/checkout@52308636747698203fee514dbb4e74a7a716be77 # 7.0.0
       with:
         ref: ${{ inputs.checkout-ref }}
 
@@ -225,7 +225,7 @@ runs:
         permission-contents: write
         permission-pull-requests: write
 
-    - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+    - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@52308636747698203fee514dbb4e74a7a716be77 # 7.0.0
       if: steps.changes.outputs.required == 'true'
       id: create-and-merge-pull-request
       with:
