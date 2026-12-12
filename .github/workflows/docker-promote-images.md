@@ -38,7 +38,7 @@ validate:
 promote:
   if: always()
   needs: [candidates, validate, lint]
-  uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@7442ea53022a6365d3be7259634aaaf095bf5d3f
+  uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@7442ea53022a6365d3be7259634aaaf095bf5d3f # 4.0.0
   permissions:
     actions: read
     attestations: read
@@ -147,7 +147,7 @@ on:
 permissions: {}
 jobs:
   docker-promote-images:
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@7442ea53022a6365d3be7259634aaaf095bf5d3f # 4.0.0
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@92518e114a7c26c7cf11bec51f4c7ef6f10484c2 # feat/unified-ci-reports
     permissions:
       actions: read
       attestations: read

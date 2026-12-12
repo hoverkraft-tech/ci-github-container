@@ -31,9 +31,10 @@ Shared action to configure Docker tooling and OCI registry authentication.
 ## Usage
 
 ````yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/setup@a5dc1ea7c1f4c2dffc3267c5be7304d01284f2ec # 4.2.1
+- uses: hoverkraft-tech/ci-github-container/actions/docker/setup@3473c05d91cce6e29c8bf688be5dfd51a533221c # feat/unified-ci-reports
   with:
     # OCI registry configuration used to pull, push and cache images.
+    # Set empty to configure Docker tooling without registry authentication.
     # Accepts either a registry hostname string (default format) or a JSON object.
     # JSON example: `{"pull":"docker.io","pull:private":"ghcr.io","push":"ghcr.io"}`
     #
@@ -108,6 +109,7 @@ Shared action to configure Docker tooling and OCI registry authentication.
 | **Input**                     | **Description**                                                                                                                                  | **Required** | **Default**             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ----------------------- |
 | **`oci-registry`**            | OCI registry configuration used to pull, push and cache images.                                                                                  | **true**     | `ghcr.io`               |
+|                               | Set empty to configure Docker tooling without registry authentication.                                                                           |              |                         |
 |                               | Accepts either a registry hostname string (default format) or a JSON object.                                                                     |              |                         |
 |                               | JSON example: `{"pull":"docker.io","pull:private":"ghcr.io","push":"ghcr.io"}`                                                                   |              |                         |
 | **`oci-registry-username`**   | Username configuration used to log against OCI registries.                                                                                       | **false**    | -                       |

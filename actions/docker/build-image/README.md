@@ -29,6 +29,10 @@ Action to build and push a "raw" image with Docker for a specific platform.
 This action uses the Docker Buildx plugin to build the image.
 It supports caching.
 It returns the image digest URI, tags, and annotations, but does not handle it itself.
+Set `push: false` to load a single-platform image into the local Docker daemon.
+Use `image-id` with the [image test action](../test-image/README.md). Local builds
+skip registry authentication and produce no publishable `built-image` payload.
+Authenticate private base-image pulls before calling this action when needed.
 
 ## Build caches
 
@@ -78,8 +82,14 @@ permissions:
 ## Usage
 
 ````yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/build-image@7442ea53022a6365d3be7259634aaaf095bf5d3f # 4.0.0
+- uses: hoverkraft-tech/ci-github-container/actions/docker/build-image@3473c05d91cce6e29c8bf688be5dfd51a533221c # feat/unified-ci-reports
   with:
+    # Publish to the registry. When false, load the image locally for testing without publication.
+    # Incompatible with candidate, multi-platform and registry cache modes.
+    #
+    # Default: `true`
+    push: "true"
+
     # OCI registry configuration used to pull, push and cache images.
     # Accepts either a registry hostname string (default format) or a JSON object.
     # JSON example: `{"pull":"docker.io","pull:private":"ghcr.io","push":"ghcr.io"}`
@@ -204,6 +214,8 @@ permissions:
 
 | **Input**                     | **Description**                                                                                                                                  | **Required** | **Default**                      |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | -------------------------------- |
+| **`push`**                    | Publish to the registry. When false, load the image locally for testing without publication.                                                     | **false**    | `true`                           |
+|                               | Incompatible with candidate, multi-platform and registry cache modes.                                                                            |              |                                  |
 | **`oci-registry`**            | OCI registry configuration used to pull, push and cache images.                                                                                  | **true**     | `ghcr.io`                        |
 |                               | Accepts either a registry hostname string (default format) or a JSON object.                                                                     |              |                                  |
 |                               | JSON example: `{"pull":"docker.io","pull:private":"ghcr.io","push":"ghcr.io"}`                                                                   |              |                                  |
@@ -274,6 +286,7 @@ permissions:
 
 | **Output**        | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`image-id`**    | Exact local Docker image ID when push is false. It does not certify any registry digest.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | **`built-image`** | Built image data.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 |                   | Example:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 |                   | <!-- textlint-disable --><pre lang="json">{&#13; "name": "application",&#13; "registry": "ghcr.io",&#13; "repository": "my-org/my-repo/application",&#13; "digest": "sha256:d31aa93410434ac9dcfc9179cac2cb1fd4d7c27f11527addc40299c7c675f49d",&#13; "image": "ghcr.io/my-org/my-repo/application@sha256:d31aa93410434ac9dcfc9179cac2cb1fd4d7c27f11527addc40299c7c675f49d",&#13; "tags": [&#13; "pr-63-5222075",&#13; "pr-63"&#13; ],&#13; "annotations": {&#13; "org.opencontainers.image.created": "2021-09-30T14:00:00Z",&#13; "org.opencontainers.image.description": "Application image"&#13; },&#13; "platform": "linux/amd64",&#13; "multi-platform": false&#13;}</pre><!-- textlint-enable --> |

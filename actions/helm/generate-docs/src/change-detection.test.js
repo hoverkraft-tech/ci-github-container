@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 
 const { DocumentationChanges } = await import(
-	process.env.ACTION_ENTRYPOINT
-		? pathToFileURL(process.env.ACTION_ENTRYPOINT)
-		: new URL("./change-detection.js", import.meta.url)
+	new URL("./change-detection.js", import.meta.url)
 );
 
 const head = "a".repeat(40);

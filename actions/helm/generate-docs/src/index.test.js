@@ -3,12 +3,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 
 const { formatDocumentation } = await import(
-	process.env.ACTION_ENTRYPOINT
-		? pathToFileURL(process.env.ACTION_ENTRYPOINT)
-		: new URL("./index.js", import.meta.url)
+	new URL("./index.js", import.meta.url)
 );
 
 function fixture(t) {

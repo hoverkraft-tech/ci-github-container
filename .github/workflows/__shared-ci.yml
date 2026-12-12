@@ -10,274 +10,41 @@ on: # yamllint disable-line rule:truthy
 permissions: {}
 
 jobs:
-  test-action-distributions:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/test-action-distributions.yml@f165c0ca3e88604611481e1408ace1e0e3a5ee47 # 4.3.1
-    permissions:
-      contents: read
-
-  lint:
-    name: linter
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@f165c0ca3e88604611481e1408ace1e0e3a5ee47 # 4.3.1
+  checks:
+    uses: $/.github/workflows/__checks.yml
     permissions:
       actions: read
+      attestations: write
       contents: read
+      deployments: write
+      id-token: write
       issues: write
-      packages: read
+      packages: write
       pull-requests: write
       security-events: write
       statuses: write
-    with:
-      comment: false
-
-  test-action-docker-promote-images:
-    needs: lint
-    uses: $/.github/workflows/__test-action-docker-promote-images.yml
-    permissions:
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-
-  test-action-docker-verify-images:
-    needs: lint
-    uses: $/.github/workflows/__test-action-docker-verify-images.yml
-    permissions:
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-
-  test-action-docker-test-image:
-    needs: lint
-    uses: $/.github/workflows/__test-action-docker-test-image.yml
-    permissions:
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-
-  test-action-docker-build-image:
-    needs: lint
-    uses: $/.github/workflows/__test-action-docker-build-image.yml
-    permissions:
-      contents: read
-      packages: write
-
-  test-action-docker-create-images-manifests:
-    needs: lint
-    uses: $/.github/workflows/__test-action-docker-create-images-manifests.yml
-    permissions:
-      attestations: write
-      contents: read
-      id-token: write
-      issues: read
-      packages: write
-      pull-requests: read
-
-  test-action-docker-setup:
-    needs: lint
-    uses: $/.github/workflows/__test-action-docker-setup.yml
-    permissions:
-      contents: read
-
-  test-action-docker-prune-pull-requests-image-tags:
-    needs: lint
-    uses: $/.github/workflows/__test-action-docker-prune-pull-requests-image-tags.yml
-    permissions:
-      attestations: write
-      contents: read
-      id-token: write
-      issues: read
-      packages: write
-      pull-requests: write
-      security-events: write
-
-  test-action-get-image-metadata:
-    needs: lint
-    uses: $/.github/workflows/__test-action-get-image-metadata.yml
-    permissions:
-      contents: read
-
-  test-action-action-get-image-name:
-    needs: lint
-    uses: $/.github/workflows/__test-action-get-image-name.yml
-    permissions:
-      contents: read
-
-  test-action-helm-parse-chart-uri:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-parse-chart-uri.yml
-    permissions:
-      contents: read
-
-  test-action-helm-sign-chart:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-sign-chart.yml
-    permissions:
-      contents: read
-      id-token: write
-      packages: write
-
-  test-action-helm-update-chart-values:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-update-chart-values.yml
-    permissions:
-      contents: read
-
-  test-action-helm-generate-docs:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-generate-docs.yml
-    permissions:
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-
-  test-action-helm-prepare-chart:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-prepare-chart.yml
-    permissions:
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-
-  test-action-helm-prepare-release:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-prepare-release.yml
-    permissions:
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-
-  test-action-helm-lint-chart:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-lint-chart.yml
-    permissions:
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-
-  test-action-helm-release-chart:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-release-chart.yml
-    permissions:
-      contents: read
-      id-token: write
-      packages: write
-      pull-requests: write
-      security-events: write
-
-  test-action-helm-test-chart:
-    needs: lint
-    uses: $/.github/workflows/__test-action-helm-test-chart.yml
-    permissions:
-      attestations: write
-      contents: read
-      id-token: write
-      issues: read
-      packages: write
-      pull-requests: write
-      security-events: write
-
-  test-workflow-docker-build-images-building:
-    name: Test docker build images - Building
-    needs: lint
-    uses: $/.github/workflows/__test-workflow-docker-build-images-building.yml
-    permissions:
-      attestations: write
-      contents: read
-      actions: read
-      deployments: write
-      id-token: write
-      issues: read
-      packages: write
-      pull-requests: read
-    secrets:
-      CI_BOT_APP_PRIVATE_KEY: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }}
-
-  test-workflow-docker-build-images-caching:
-    name: Test docker build images - Caching
-    needs: lint
-    uses: $/.github/workflows/__test-workflow-docker-build-images-caching.yml
-    permissions:
-      attestations: write
-      contents: read
-      id-token: write
-      issues: read
-      packages: write
-      pull-requests: read
-    secrets:
-      CI_BOT_APP_PRIVATE_KEY: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }}
-
-  test-workflow-docker-build-images-multi-registry:
-    name: Test docker build images - Multi registry inputs
-    needs: lint
-    uses: $/.github/workflows/__test-workflow-docker-build-images-multi-registry.yml
-    permissions:
-      attestations: write
-      contents: read
-      id-token: write
-      issues: read
-      packages: write
-      pull-requests: read
-    secrets:
-      CI_BOT_APP_PRIVATE_KEY: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }}
-
-  test-workflow-docker-build-images-platforms-and-signing:
-    name: Test docker build images - Platforms and Signing
-    needs: lint
-    uses: $/.github/workflows/__test-workflow-docker-build-images-platforms-and-signing.yml
-    permissions:
-      attestations: write
-      contents: read
-      id-token: write
-      issues: read
-      packages: write
-      pull-requests: read
-    secrets:
-      CI_BOT_APP_PRIVATE_KEY: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }}
-
-  test-workflow-docker-build-images-attestation:
-    name: Test docker build images - Attestation
-    needs: lint
-    uses: $/.github/workflows/__test-workflow-docker-build-images-attestation.yml
-    permissions:
-      attestations: write
-      contents: read
-      id-token: write
-      issues: read
-      packages: write
-      pull-requests: read
     secrets:
       CI_BOT_APP_PRIVATE_KEY: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }}
 
   reports:
-    needs:
-      - lint
-      - test-action-helm-generate-docs
-      - test-action-helm-prepare-chart
-      - test-action-helm-prepare-release
-      - test-action-helm-lint-chart
-      - test-action-helm-test-chart
-      - test-action-helm-release-chart
-      - test-action-docker-promote-images
-      - test-action-docker-verify-images
-      - test-action-docker-test-image
-      - test-action-docker-prune-pull-requests-image-tags
     if: always()
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@f165c0ca3e88604611481e1408ace1e0e3a5ee47 # 4.3.1
+    needs: checks
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@52308636747698203fee514dbb4e74a7a716be77 # 7.0.0
     permissions:
+      actions: read
       contents: read
       pull-requests: write
+      code-quality: write
+      id-token: write
+      security-events: write
+    with:
+      job-results: ${{ needs.checks.outputs.job-results || toJSON(needs) }}
+
+  complete:
+    name: CI complete
+    if: always()
+    needs: [checks, reports]
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/check-jobs.yml@52308636747698203fee514dbb4e74a7a716be77 # 7.0.0
+    permissions: {}
     with:
       job-results: ${{ toJSON(needs) }}
