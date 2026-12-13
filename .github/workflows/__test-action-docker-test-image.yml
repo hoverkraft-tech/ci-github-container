@@ -113,7 +113,7 @@ jobs:
           timeout: "10"
 
       - name: Download failed test reports
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@52308636747698203fee514dbb4e74a7a716be77 # 7.0.0
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
         with:
           artifact-ids: ${{ steps.failing.outputs.report-artifact-id }}
           path: ${{ steps.arrange.outputs.root }}/download
@@ -175,7 +175,7 @@ jobs:
             assert.equal(containers.stdout.trim(), '');
 
       - name: Discard verified negative fixture results
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@52308636747698203fee514dbb4e74a7a716be77 # 7.0.0
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
         with:
           artifact-ids: ${{ steps.failing.outputs.report-artifact-id }},${{ steps.timeout.outputs.report-artifact-id }}
 
