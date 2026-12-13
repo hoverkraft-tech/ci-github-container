@@ -1,6 +1,5 @@
 {
 	"name": "prepare-chart",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Prepare and package a Helm chart",
 	"type": "module",

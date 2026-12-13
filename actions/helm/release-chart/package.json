@@ -1,6 +1,5 @@
 {
 	"name": "release-chart",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Publish Helm chart archives",
 	"type": "module",

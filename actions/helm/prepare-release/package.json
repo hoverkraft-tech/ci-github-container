@@ -1,6 +1,5 @@
 {
 	"name": "prepare-chart-release",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Determine the version and release details for a Helm chart",
 	"type": "module",

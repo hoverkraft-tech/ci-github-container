@@ -1,6 +1,5 @@
 {
 	"name": "promote-images",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Promote verified Docker images by digest",
 	"type": "module",

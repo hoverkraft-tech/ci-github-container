@@ -1,6 +1,5 @@
 {
 	"name": "prune-pull-requests-image-tags",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Identify obsolete pull request image tags",
 	"type": "module",

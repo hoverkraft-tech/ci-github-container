@@ -1,6 +1,5 @@
 {
 	"name": "generate-docs",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Generate and format Helm chart documentation",
 	"type": "module",
