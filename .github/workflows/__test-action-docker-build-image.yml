@@ -28,13 +28,15 @@ jobs:
           target: base
           platform: linux/amd64
           image: local-test
-      - name: Verify the exact local image and absence of promotion metadata
+      - name: Verify the local image ID and absence of promotion metadata
         env:
-          IMAGE_ID: ${{ steps.build.outputs.image-id }}
           BUILT_IMAGE: ${{ steps.build.outputs.built-image }}
+          IMAGE_ID: ${{ fromJSON(steps.build.outputs.built-image).image-id }}
         run: |
-          test -z "$BUILT_IMAGE"
-          test "$(docker image inspect --format '{{.Id}}' "$IMAGE_ID")" = "$IMAGE_ID"
+          jq -e --arg id "$IMAGE_ID" \
+            '. == {name: "local-test", platform: "linux/amd64", "image-id": $id}' <<< "$BUILT_IMAGE"
+          actual_id=$(docker image inspect --format '{{.Id}}' "$IMAGE_ID")
+          test "$actual_id" = "$IMAGE_ID"
 
   tests:
     name: Test for "docker/build-image" action
@@ -100,6 +102,7 @@ jobs:
             assert(builtImage, `"built-image" output is empty`);
 
             assert.equal(builtImage.name, "application-test", `"name" output is not valid`);
+            assert(!Object.hasOwn(builtImage, "image-id"), "A published image must not expose a local ID");
             assert.equal(builtImage.registry, "ghcr.io", `"registry" output is not valid`);
             assert.equal(
               builtImage.repository,

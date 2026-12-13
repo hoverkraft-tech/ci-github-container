@@ -53,8 +53,7 @@ description: |
   digest and require every suite/platform job. Local image IDs and single-platform
   checks do not certify a later push or an entire multi-platform index.
   See [ADR 0014](../../../docs/adr/0014-standardize-container-image-tests.md) for image validation
-  and [ADR 0016](../../../docs/adr/0016-register-native-container-reports.md) for reporting.
-  [ADR 0018](../../../docs/adr/0018-let-goss-suites-own-application-startup.md) defines suite-owned startup.
+  and [ADR 0015](../../../docs/adr/0015-unified-ci-report-bundles.md) for suite startup and reporting.
 
   Run the same suites locally from a checkout with Node.js 24+ and Docker. Set
   `IMAGE_DIGEST_REFERENCE` to the candidate's digest reference; tool versions come
