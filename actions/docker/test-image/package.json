@@ -1,6 +1,5 @@
 {
 	"name": "test-image",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Test built Docker images with Goss or Testcontainers",
 	"type": "module",

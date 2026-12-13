@@ -1,6 +1,5 @@
 {
 	"name": "verify-images",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Verify Docker image identities and promotion inputs",
 	"type": "module",

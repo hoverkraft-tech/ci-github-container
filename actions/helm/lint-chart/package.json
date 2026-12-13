@@ -1,6 +1,5 @@
 {
 	"name": "lint-chart",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Lint a Helm chart and its dependencies",
 	"type": "module",

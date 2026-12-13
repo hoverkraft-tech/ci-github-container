@@ -1,6 +1,5 @@
 {
 	"name": "test-chart",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Stage and install a Helm chart for testing",
 	"type": "module",
