@@ -11,11 +11,15 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
+import {
+	Configuration,
+	ContainerReports,
+	ContainerTest,
+	Reports,
+	Tooling,
+} from "./index.js";
 
 const entrypoint = path.join(import.meta.dirname, "index.js");
-const { Configuration, ContainerTest, ContainerReports, Reports, Tooling } =
-	await import(pathToFileURL(entrypoint));
 const image = `sha256:${"a".repeat(64)}`;
 const passing =
 	'<testsuites><testsuite name="image"><testcase name="ready"/></testsuite></testsuites>';

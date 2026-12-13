@@ -1,20 +1,25 @@
 {
 	"name": "test-chart",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Stage and install a Helm chart for testing",
+	"type": "module",
+	"scripts": {
+		"test": "node --test '--test-coverage-include=src/**' '--test-coverage-exclude=src/**/*.test.js'",
+		"test:watch": "node --test --watch",
+		"prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+		"build": "ncc build src/index.js --out dist --target es2022 --no-cache --license licenses.txt"
+	},
+	"author": "hoverkraft",
+	"license": "MIT",
+	"engines": {
+		"node": ">=24.0.0"
+	},
 	"dependencies": {
 		"tar": "^8.0.5",
 		"yaml": "^2.9.1"
 	},
 	"devDependencies": {
 		"@vercel/ncc": "0.45.0"
-	},
-	"scripts": {
-		"build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && ncc build src/index.js --out dist --target es2022 --no-cache --license licenses.txt",
-		"test": "node --test",
-		"test:watch": "node --test --watch"
-	},
-	"private": true,
-	"engines": {
-		"node": ">=24.0.0"
-	},
-	"type": "module"
+	}
 }

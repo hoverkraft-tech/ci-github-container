@@ -5,10 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import yaml from "yaml";
-
-const { planPreparation, buildDependencies, packageChart } = await import(
-	new URL("./index.js", import.meta.url)
-);
+import { buildDependencies, packageChart, planPreparation } from "./index.js";
 
 function fixture(t, dependencies = []) {
 	const directory = fs.mkdtempSync(
