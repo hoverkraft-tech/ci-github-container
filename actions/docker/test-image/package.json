@@ -1,7 +1,17 @@
 {
 	"name": "test-image",
+	"version": "1.0.0",
 	"private": true,
+	"description": "Test built Docker images with Goss or Testcontainers",
 	"type": "module",
+	"scripts": {
+		"test": "node --test '--test-coverage-include=src/**' '--test-coverage-exclude=src/**/*.test.js' src/*.test.js",
+		"test:watch": "node --test --watch src/*.test.js",
+		"prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+		"build": "ncc build src/index.js --out dist --target es2022 --no-cache --license licenses.txt"
+	},
+	"author": "hoverkraft",
+	"license": "MIT",
 	"engines": {
 		"node": ">=24.0.0"
 	},
@@ -10,10 +20,5 @@
 	},
 	"devDependencies": {
 		"@vercel/ncc": "0.45.0"
-	},
-	"scripts": {
-		"build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && ncc build src/index.js --out dist --target es2022 --no-cache --license licenses.txt",
-		"test": "node --test src/*.test.js",
-		"test:watch": "node --test --watch src/*.test.js"
 	}
 }

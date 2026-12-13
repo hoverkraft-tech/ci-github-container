@@ -3,10 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-
-const { formatDocumentation } = await import(
-	new URL("./index.js", import.meta.url)
-);
+import { formatDocumentation } from "./index.js";
 
 function fixture(t) {
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), "helm-docs-"));

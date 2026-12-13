@@ -5,10 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { createSync } from "tar";
+import { installChart, stageChart } from "./index.js";
 
-const { stageChart, installChart } = await import(
-	new URL("./index.js", import.meta.url)
-);
 const sha = (file) =>
 	createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 

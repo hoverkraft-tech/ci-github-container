@@ -1,10 +1,9 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import ncc from "@vercel/ncc";
 import { build } from "esbuild";
 import { getTerms } from "textlint-rule-terminology";
 
-await rm("dist", { recursive: true, force: true });
 await mkdir("dist");
 // Reuse the repository's dependency-license generation. ncc's runtime bundle
 // rewrites dynamic imports of caller config/plugins, so esbuild emits the code.

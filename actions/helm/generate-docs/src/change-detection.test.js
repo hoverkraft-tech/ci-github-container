@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
-const { DocumentationChanges } = await import(
-	new URL("./change-detection.js", import.meta.url)
-);
+import { DocumentationChanges } from "./change-detection.js";
 
 const head = "a".repeat(40);
 const previous = "b".repeat(40);

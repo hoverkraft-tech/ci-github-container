@@ -1,5 +1,20 @@
 {
 	"name": "generate-docs",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Generate and format Helm chart documentation",
+	"type": "module",
+	"scripts": {
+		"test": "node --test '--test-coverage-include=src/**' '--test-coverage-exclude=src/**/*.test.js'",
+		"test:watch": "node --test --watch",
+		"prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+		"build": "node build.mjs"
+	},
+	"author": "hoverkraft",
+	"license": "MIT",
+	"engines": {
+		"node": ">=24.0.0"
+	},
 	"dependencies": {
 		"@textlint/config-loader": "^16.1.1",
 		"@textlint/kernel": "^16.1.1",
@@ -12,6 +27,10 @@
 		"textlint-filter-rule-comments": "^1.3.0",
 		"textlint-rule-terminology": "^5.2.16"
 	},
+	"devDependencies": {
+		"@vercel/ncc": "0.45.0",
+		"esbuild": "0.28.2"
+	},
 	"overrides": {
 		"markdownlint-cli2": {
 			"smol-toml": "^1.9.0"
@@ -22,19 +41,5 @@
 		"markdownlint": {
 			"re2js": "^2.8.7"
 		}
-	},
-	"private": true,
-	"type": "module",
-	"engines": {
-		"node": ">=24.0.0"
-	},
-	"scripts": {
-		"test": "node --test",
-		"test:watch": "node --test --watch",
-		"build": "node build.mjs"
-	},
-	"devDependencies": {
-		"@vercel/ncc": "0.45.0",
-		"esbuild": "0.28.2"
 	}
 }

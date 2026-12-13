@@ -25,8 +25,9 @@ npm test
 npm run build
 ```
 
-Run `build` only for packages that declare it. Keep each action's lockfile and
-build logic local, including license notices and required copied assets.
+Use `npm run test:watch` to rerun tests as you edit. Run `npm run build` only
+for bundled actions. It cleans `dist` before bundling. Keep each action's
+lockfile, license notices and required assets with its build logic.
 Dependency-free helpers need no bundler. Use the existing dependency updater or
 native npm commands for intentional upgrades; fixture packages remain independent.
 
@@ -34,8 +35,9 @@ native npm commands for intentional upgrades; fixture packages remain independen
 
 Each action retains its dedicated integration workflow. Source tests use the
 Node.js test preset, which configures native reports and optional coverage.
-The normal package scripts supply test selection and coverage scope; packages
-do not repeat reporter commands or report paths.
+Keep coverage patterns relative to the action directory. Include only the
+action's source files and exclude `*.test.js`. The preset supplies reporters
+and output paths.
 `__shared-ci.yml` calls `__checks.yml` and publishes its retained evidence once
 through `publish-ci-reports.yml`. A separate completion gate checks producer and
 publication outcomes. The checks workflow exposes all job results automatically.
