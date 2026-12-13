@@ -1,13 +1,14 @@
 ---
 name: "Docker - Build image"
 description: |
-  Action to build and push a "raw" image with Docker for a specific platform.
-  This action uses the Docker Buildx plugin to build the image.
-  It supports caching.
-  It returns the image digest URI, tags, and annotations, but does not handle it itself.
-  Set `push: false` to load a single-platform image into the local Docker daemon.
-  Use `image-id` with the [image test action](../test-image/README.md). Local builds
-  skip registry authentication and produce no publishable `built-image` payload.
+  Build a single-platform image with Docker Buildx. The `built-image` output
+  contains the registry digest, tags and annotations for a published image.
+
+  Set `push: false` to load the image into the local Docker daemon and skip registry
+  authentication. For a build step with `id: build`, pass
+  `fromJSON(steps.build.outputs.built-image).image-id` to the
+  [image test action](../test-image/README.md) in the same job.
+  A local image ID cannot be used for registry promotion.
   Authenticate private base-image pulls before calling this action when needed.
 
   ## Build caches
@@ -173,13 +174,18 @@ inputs:
     required: false
 
 outputs:
-  image-id:
-    description: Exact local Docker image ID when push is false. It does not certify any registry digest.
-    value: ${{ steps.local-image.outputs.image-id }}
   built-image:
     description: |
-      Built image data.
-      Example:
+      With `push: false`, the JSON contains the image name, requested platform and exact local Docker image ID.
+      ```json
+      {
+        "name": "application",
+        "platform": "linux/amd64",
+        "image-id": "sha256:d448c14d606eb2d8d45dc65fdaa15d452c6b9057dfa749c0cff2c774f16f450b"
+      }
+      ```
+
+      With `push: true`, the JSON contains the registry reference, digest and publication metadata.
       ```json
       {
         "name": "application",
@@ -199,7 +205,7 @@ outputs:
         "multi-platform": false
       }
       ```
-    value: ${{ steps.get-built-image.outputs.built-image }}
+    value: ${{ steps.local-image.outputs.result || steps.published-image.outputs.result }}
 
 runs:
   using: "composite"
@@ -472,6 +478,8 @@ runs:
       if: inputs.push == 'false'
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
+        INPUT_IMAGE: ${{ inputs.image }}
+        INPUT_PLATFORM: ${{ inputs.platform }}
         IMAGE_TAGS: ${{ steps.metadata.outputs.tags }}
       with:
         script: |
@@ -481,9 +489,13 @@ runs:
           const { stdout } = await exec.getExecOutput('docker', ['image', 'inspect', '--format', '{{.Id}}', tag.trim()]);
           const imageId = stdout.trim();
           if (!/^sha256:[a-f0-9]{64}$/.test(imageId)) throw new Error('Docker did not return an exact local image ID.');
-          core.setOutput('image-id', imageId);
+          return {
+            name: process.env.INPUT_IMAGE,
+            platform: process.env.INPUT_PLATFORM,
+            'image-id': imageId,
+          };
 
-    - id: get-built-image
+    - id: published-image
       if: inputs.push != 'false'
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
@@ -605,4 +617,4 @@ runs:
             builtImage.candidate = JSON.parse(process.env.METADATA_CANDIDATE);
           }
 
-          core.setOutput("built-image", JSON.stringify(builtImage));
+          return builtImage;
