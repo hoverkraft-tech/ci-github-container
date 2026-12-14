@@ -14,10 +14,17 @@ selecting arbitrary publication targets, but prevents this explicit release use.
 
 ## Decision
 
-Extend the existing Docker promote images workflow and action with optional
-`additional-destinations`, keyed by validated image name. Candidate metadata remains
-restricted to its original repository. Callers explicitly authorize any additional
-fully qualified tagged destinations in the promotion call.
+Replace the promotion workflow and action's `job-results` input with `checks`.
+Use the same `checks: ${{ toJSON(needs) }}` expression for direct dependencies
+and for a reusable validation workflow that exposes `job-results` from
+`${{ toJSON(jobs) }}`. Check the wrapper result and its jobs. Build and validation
+outputs must still match exactly, as required by ADR 0006.
+
+The optional `copy-to` input accepts a fully qualified tagged reference when
+there is one validated image. With multiple images, require a map from build
+names to one or more tagged references. This keeps the common case short and
+avoids guessing which image to publish. The caller authorizes every copy.
+Candidate metadata remains restricted to its original repository.
 
 Every destination joins the same deployment claim and serialized publication.
 Existing supersession, cancellation, partial failure and recovery rules apply to

@@ -85,6 +85,7 @@ export async function prepare(
 			]);
 			images[name] = {
 				source: `${source}:${tag}@${digest}`,
+				target: `${destinationRegistry}/promotion-test@${digest}`,
 				destination: `${destinationRegistry}/promotion-test:${name}`,
 			};
 		}
@@ -96,11 +97,8 @@ export async function prepare(
 
 // These local registries exercise the copy tool's transport and attachment contract.
 // The existing hosted promotion fixture verifies real builder signatures/provenance.
-export async function copyAndVerify(exec, images) {
-	for (const [name, { source, destination }] of Object.entries(images)) {
-		const digest = source.split("@")[1];
-		const targetRepository = destination.slice(0, destination.lastIndexOf(":"));
-		const target = `${targetRepository}@${digest}`;
+export async function copy(exec, images) {
+	for (const { source, target, destination } of Object.values(images)) {
 		await exec.exec("regctl", [
 			"image",
 			"copy",
@@ -118,6 +116,15 @@ export async function copyAndVerify(exec, images) {
 			destination,
 			target,
 		]);
+	}
+}
+
+export async function verify(exec, images) {
+	for (const [name, { source, target, destination }] of Object.entries(
+		images,
+	)) {
+		const digest = source.split("@")[1];
+		const targetRepository = target.split("@")[0];
 		const result = await exec.getExecOutput("docker", [
 			"buildx",
 			"imagetools",

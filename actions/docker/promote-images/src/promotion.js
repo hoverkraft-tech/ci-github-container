@@ -18,7 +18,7 @@ class ImagePromotion {
 		attempt,
 		verifiedImages,
 		buildWorkflow,
-		additionalDestinations = "{}",
+		copyTo = "",
 	}) {
 		this.builder = promotionContract.builder(buildWorkflow);
 		Object.assign(this, {
@@ -29,7 +29,7 @@ class ImagePromotion {
 			runId,
 			attempt,
 			verifiedImages,
-			additionalDestinations,
+			copyTo,
 		});
 	}
 
@@ -219,10 +219,7 @@ class ImagePromotion {
 
 	async promote(images) {
 		this.additionalImages = undefined;
-		const destinations = new PromotionDestinations(
-			images,
-			this.additionalDestinations,
-		);
+		const destinations = new PromotionDestinations(images, this.copyTo);
 		assert(
 			Array.isArray(this.verifiedImages),
 			"Missing signature verification output",

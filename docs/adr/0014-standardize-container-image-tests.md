@@ -6,6 +6,8 @@ Status: Accepted on 2026-11-26. Implementation is included in PR #1002.
 
 [ADR 0015](0015-unified-ci-report-bundles.md) supersedes the Goss lifecycle,
 report transfer and grouping decisions below.
+[ADR 0013](0013-promote-to-additional-destinations.md) supersedes the promotion
+input name. The reporting workflow still uses `job-results`.
 
 ## Context
 

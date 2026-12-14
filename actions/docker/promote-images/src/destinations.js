@@ -15,24 +15,38 @@ function parseObject(raw, name) {
 	return value;
 }
 
+function copyTargets(images, value) {
+	if (!value) return {};
+	if (value.trimStart().startsWith("{")) return parseObject(value, "copy-to");
+	const names = Object.keys(images);
+	assert.equal(
+		names.length,
+		1,
+		"With multiple images, copy-to must map each image name to its target",
+	);
+	return { [names[0]]: value };
+}
+
 class PromotionDestinations {
-	constructor(images, raw = "{}") {
+	constructor(images, copyTo = "") {
 		this.images = images;
-		this.additional = parseObject(raw, "additional-destinations");
+		this.additional = copyTargets(images, copyTo);
 		this.claim = promotionContract.destinations(images);
 		this.registries = new Set();
 		this.requiresCopy = false;
 		const pattern =
 			/^(?<registry>[a-z0-9]+(?:[.-][a-z0-9]+)*(?::[0-9]+)?)\/(?<repository>[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*(?:\/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*)*):(?<tag>[\w][\w.-]{0,127})$/;
-		for (const [name, destinations] of Object.entries(this.additional)) {
+		for (const [name, targets] of Object.entries(this.additional)) {
 			assert(
 				Object.hasOwn(images, name),
-				"Additional destinations must identify a validated image",
+				"copy-to must identify a validated image",
 			);
+			const destinations = typeof targets === "string" ? [targets] : targets;
 			assert(
 				Array.isArray(destinations) && destinations.length > 0,
-				"Each additional image destination list must be nonempty",
+				"copy-to requires a tagged reference or a nonempty list for each image",
 			);
+			this.additional[name] = destinations;
 			const image = images[name];
 			for (const destination of destinations) {
 				assert(
@@ -42,18 +56,18 @@ class PromotionDestinations {
 				const match = destination.match(pattern);
 				assert(
 					match,
-					"Additional destinations require a fully qualified tagged image",
+					"copy-to requires a tagged image such as docker.io/example/app:1.2.3",
 				);
 				const { registry, repository, tag } = match.groups;
 				assert(
 					registry.includes(".") ||
 						registry.includes(":") ||
 						registry === "localhost",
-					"Additional destinations require an explicit registry",
+					"copy-to requires an explicit registry",
 				);
 				assert(
 					!tag.startsWith("candidate-"),
-					"Additional destinations cannot overwrite candidate tags",
+					"copy-to cannot overwrite candidate tags",
 				);
 				assert(
 					!Object.hasOwn(this.claim, destination),

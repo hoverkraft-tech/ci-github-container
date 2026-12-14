@@ -8,26 +8,32 @@ description: |
   [Verify images](../verify-images/README.md) checks existing build signatures,
   which remain attached to their digest. Promotion does not re-sign images
   or require OIDC write permission.
+
+  Pass the promotion job's dependencies as `checks`. The build's `built-images`
+  must match the tests' `validated-images`. The [workflow examples](../../../.github/workflows/docker-promote-images.md#promote-after-validation)
+  show how to supply `checks` and use `copy-to` for one or more images.
 author: hoverkraft
 branding:
   icon: upload-cloud
   color: blue
 inputs:
-  job-results:
-    description: Direct dependency results, including built-images and validated-images outputs.
+  checks:
+    description: >-
+      Pass `toJSON(needs)` to require successful builds and tests.
+      List the candidate build, its validation and any other required checks in `needs`.
     required: true
+  copy-to:
+    description: >-
+      Also publish to a tag such as `docker.io/example/app:1.2.3`.
+      For multiple images, pass a JSON map of image names to tags or lists of tags.
+      Omit to publish only the original tags.
+    default: ""
   build-workflow:
     description: >-
       Trusted builder as owner/repository/.github/workflows/file.yml, without a ref.
       Defaults to docker-build-images.yml in this action's repository.
       Used for both signatures and provenance; override when the builder lives elsewhere.
     default: ""
-  additional-destinations:
-    description: >-
-      JSON object mapping validated image names to additional fully qualified tagged
-      destinations, for example {"app":["docker.io/example/app:1.2.3"]}.
-      Original candidate destinations are always retained.
-    default: "{}"
   destination-credentials:
     description: >-
       JSON object mapping each additional registry hostname to its username and password.
@@ -59,12 +65,12 @@ runs:
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
         ACTION_PATH: ${{ github.action_path }}
-        JOB_RESULTS: ${{ inputs.job-results }}
+        CHECKS: ${{ inputs.checks }}
         REGISTRY: ${{ inputs.oci-registry }}
         REPOSITORY: ${{ inputs.repository }}
         BUILD_WORKFLOW: ${{ inputs.build-workflow }}
         ACTION_REPOSITORY: ${{ github.action_repository }}
-        ADDITIONAL_DESTINATIONS: ${{ inputs.additional-destinations }}
+        COPY_TO: ${{ inputs.copy-to }}
         DESTINATION_CREDENTIALS: ${{ inputs.destination-credentials }}
         REGISTRY_USERNAME: ${{ inputs.oci-registry-username }}
         REGISTRY_PASSWORD: ${{ inputs.oci-registry-password }}
@@ -75,14 +81,14 @@ runs:
           const builder = promotionContract.builder(process.env.BUILD_WORKFLOW, process.env.ACTION_REPOSITORY);
           core.setOutput('build-workflow', builder.workflow);
           core.setOutput('builder-identity-regexp', builder.identityRegexp);
-          const images = promotionContract.collect(process.env.JOB_RESULTS);
+          const images = promotionContract.collect(process.env.CHECKS);
           promotionContract.validate(images, {
             registry: process.env.REGISTRY, repository: process.env.REPOSITORY.toLowerCase(),
             context, runId: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT,
             repositoryId: process.env.GITHUB_REPOSITORY_ID,
           });
           const { PromotionDestinations } = await import(pathToFileURL(`${process.env.ACTION_PATH}/src/destinations.js`));
-          const destinations = new PromotionDestinations(images, process.env.ADDITIONAL_DESTINATIONS);
+          const destinations = new PromotionDestinations(images, process.env.COPY_TO);
           const authentication = destinations.authentication({
             registry: process.env.REGISTRY,
             username: process.env.REGISTRY_USERNAME,
@@ -124,7 +130,7 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
         IMAGES: ${{ steps.validate.outputs.images }}
         VERIFIED_IMAGES: ${{ steps.verify.outputs.verified-images }}
-        ADDITIONAL_DESTINATIONS: ${{ inputs.additional-destinations }}
+        COPY_TO: ${{ inputs.copy-to }}
         BUILD_WORKFLOW: ${{ steps.validate.outputs.build-workflow }}
         GH_TOKEN: ${{ github.token }}
       with:
@@ -136,7 +142,7 @@ runs:
             runId: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT,
             verifiedImages: JSON.parse(process.env.VERIFIED_IMAGES),
             buildWorkflow: process.env.BUILD_WORKFLOW,
-            additionalDestinations: process.env.ADDITIONAL_DESTINATIONS,
+            copyTo: process.env.COPY_TO,
           });
           const images = await promotion.promote(JSON.parse(process.env.IMAGES));
           core.setOutput('built-images', JSON.stringify(images));
