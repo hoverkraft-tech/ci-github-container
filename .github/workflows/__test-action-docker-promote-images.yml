@@ -9,6 +9,7 @@ permissions: {}
 
 jobs:
   registry-copy:
+    name: Act/Assert - Promote images across registries
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -23,28 +24,51 @@ jobs:
         ports:
           - 5000/tcp
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the registry fixture
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Arrange - Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           driver: docker
-      - uses: regclient/actions/regctl-installer@dd58ad94f76adb73d8ac1bf75ed25f01545d5b32 # v0.2.0
+
+      - name: Arrange - Install regctl
+        uses: regclient/actions/regctl-installer@dd58ad94f76adb73d8ac1bf75ed25f01545d5b32 # v0.2.0
         with:
           # renovate: datasource=github-releases depName=regclient/regclient
           release: v0.11.7
-      - name: Verify cross-registry manifests and attachments
+
+      - name: Arrange - Build single-platform and multi-platform images with attachments
+        id: fixtures
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SOURCE_REGISTRY: localhost:${{ job.services.source.ports['5000'] }}
           DESTINATION_REGISTRY: localhost:${{ job.services.destination.ports['5000'] }}
-          REGCTL_CONFIG: ${{ runner.temp }}/regctl-copy-fixture.json
+          REGCTL_CONFIG: &regctl-config ${{ runner.temp }}/regctl-copy-fixture.json
         with:
           script: |
-            const { pathToFileURL } = require('node:url');
-            const { prepare, copyAndVerify } = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/tests/docker-promote-images/registry-fixture.mjs`));
+            const { prepare } = require('./tests/docker-promote-images/registry-fixture.mjs');
             for (const registry of [process.env.SOURCE_REGISTRY, process.env.DESTINATION_REGISTRY]) {
               await exec.exec('regctl', ['registry', 'set', registry, '--tls', 'disabled']);
             }
-            const images = await prepare(exec, process.env.RUNNER_TEMP, process.env.SOURCE_REGISTRY, process.env.DESTINATION_REGISTRY);
-            await copyAndVerify(exec, images);
+            return prepare(exec, process.env.RUNNER_TEMP, process.env.SOURCE_REGISTRY, process.env.DESTINATION_REGISTRY);
+
+      - name: Act - Copy images and attachments to the destination registry
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env: &copy-inputs
+          REGCTL_CONFIG: *regctl-config
+          IMAGES: ${{ steps.fixtures.outputs.result }}
+        with:
+          script: |
+            const { copy } = require('./tests/docker-promote-images/registry-fixture.mjs');
+            await copy(exec, JSON.parse(process.env.IMAGES));
+
+      - name: Assert - Check digests, platforms, OCI referrers and signature tags
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env: *copy-inputs
+        with:
+          script: |
+            const { verify } = require('./tests/docker-promote-images/registry-fixture.mjs');
+            await verify(exec, JSON.parse(process.env.IMAGES));

@@ -25,16 +25,17 @@ const options = {
 	repositoryId: "10",
 };
 
-function candidate() {
-	const base = "ghcr.io/example/application/backend";
+function candidate(name = "backend", imageDigest = digest) {
+	const repository = `example/application/${name}`;
+	const base = `ghcr.io/${repository}`;
 	const tag = "candidate-10-20-1-12345678-1234-1234-1234-123456789abc";
 	return {
-		name: "backend",
+		name,
 		registry: "ghcr.io",
-		repository: "example/application/backend",
-		digest,
+		repository,
+		digest: imageDigest,
 		tags: [tag],
-		images: [`${base}:${tag}@${digest}`],
+		images: [`${base}:${tag}@${imageDigest}`],
 		platforms: ["linux/amd64"],
 		"multi-platform": false,
 		candidate: {
@@ -177,7 +178,7 @@ function harness(overrides = {}) {
 		attempt: "1",
 		verifiedImages: state.verifiedImages,
 		buildWorkflow: state.buildWorkflow,
-		additionalDestinations: state.additionalDestinations,
+		copyTo: state.copyTo,
 	});
 	return { state, promotion, github };
 }
@@ -287,6 +288,22 @@ test("requires all candidate producers, validation jobs and other checks to succ
 		backend: candidate(),
 	});
 });
+
+test("accepts a reusable validation workflow only when it and its checks succeed", () => {
+	const checks = results();
+	const validate = { result: "success", outputs: {} };
+	const collect = () => {
+		validate.outputs["job-results"] = JSON.stringify(checks);
+		return promotionContract.collect(JSON.stringify({ validate }));
+	};
+	assert.deepEqual(collect(), { backend: candidate() });
+	validate.result = "failure";
+	assert.throws(collect, /validate did not succeed/);
+	validate.result = "success";
+	checks.lint.result = "skipped";
+	assert.throws(collect, /validate\.lint did not succeed/);
+});
+
 for (const result of ["failure", "cancelled", "skipped", "", undefined]) {
 	test(`rejects ${result || "missing"} required results`, () => {
 		const input = results();
@@ -360,7 +377,7 @@ for (const [name, mutate] of [
 	});
 }
 for (const value of ["null", "[]", "{}", "not JSON"]) {
-	test(`rejects invalid job-results ${value}`, () =>
+	test(`rejects invalid checks ${value}`, () =>
 		assert.throws(() => promotionContract.collect(value)));
 }
 for (const [name, mutate] of [
@@ -710,10 +727,9 @@ test("accepts a current run reported as queued while its promotion job executes"
 });
 
 const extraDestination = "docker.io/example/backend:1.2.3";
-const additionalDestinations = JSON.stringify({ backend: [extraDestination] });
 
-test("explicit extra destinations retain original outputs and share one publication claim", async () => {
-	const { state, promotion } = harness({ additionalDestinations });
+test("a single copy-to reference retains the original tags and shares their claim", async () => {
+	const { state, promotion } = harness({ copyTo: extraDestination });
 	const output = await promotion.promote({ backend: candidate() });
 	assert.deepEqual(state.writes, [
 		...candidate().candidate.destinations,
@@ -751,9 +767,35 @@ test("explicit extra destinations retain original outputs and share one publicat
 	]);
 });
 
+test("copy-to requires an image name when more than one candidate was validated", () => {
+	const frontendDigest = `sha256:${"f".repeat(64)}`;
+	const images = {
+		backend: candidate(),
+		frontend: candidate("frontend", frontendDigest),
+	};
+	assert.throws(
+		() => new PromotionDestinations(images, extraDestination),
+		/copy-to.*image name/,
+	);
+	const targets = new PromotionDestinations(
+		images,
+		JSON.stringify({
+			backend: extraDestination,
+			frontend: ["docker.io/example/web:1.2.3", "docker.io/example/web:latest"],
+		}),
+	);
+	assert.deepEqual(targets.references(), {
+		backend: [`${extraDestination}@${digest}`],
+		frontend: [
+			`docker.io/example/web:1.2.3@${frontendDigest}`,
+			`docker.io/example/web:latest@${frontendDigest}`,
+		],
+	});
+});
+
 test("an extra tag in the source repository needs no copy", async () => {
 	const { state, promotion } = harness({
-		additionalDestinations: JSON.stringify({
+		copyTo: JSON.stringify({
 			backend: ["ghcr.io/example/application/backend:stable"],
 		}),
 	});
@@ -767,7 +809,7 @@ test("an extra tag in the source repository needs no copy", async () => {
 
 test("a newer claim overlapping only an additional destination blocks every write", async () => {
 	const { state, promotion } = harness({
-		additionalDestinations,
+		copyTo: extraDestination,
 		records: [
 			{
 				payload: claim({
@@ -791,7 +833,7 @@ for (const [name, override] of [
 ]) {
 	test(`${name} retains the claim, withholds extra output and prevents the extra tag`, async () => {
 		const { state, promotion } = harness({
-			additionalDestinations,
+			copyTo: extraDestination,
 			...override,
 		});
 		await assert.rejects(promotion.promote({ backend: candidate() }));
@@ -837,7 +879,7 @@ for (const value of [
 		" docker.io/example/backend:1.2.3",
 	].map((ref) => JSON.stringify({ backend: [ref] })),
 ]) {
-	test(`rejects invalid additional destinations ${value}`, () => {
+	test(`rejects invalid copy-to ${value}`, () => {
 		assert.throws(
 			() => new PromotionDestinations({ backend: candidate() }, value),
 		);
@@ -847,7 +889,7 @@ for (const value of [
 test("registry credentials are explicit per host and never fall back to the source token", () => {
 	const destinations = new PromotionDestinations(
 		{ backend: candidate() },
-		additionalDestinations,
+		extraDestination,
 	);
 	const source = {
 		registry: "ghcr.io",

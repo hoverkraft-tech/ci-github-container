@@ -11,6 +11,25 @@ const parse = (value, name) => object(JSON.parse(value), name);
 const pathPattern =
 	/^[a-z0-9]+(?:[._-][a-z0-9]+)*(?:\/[a-z0-9]+(?:[._-][a-z0-9]+)*)*$/;
 
+function* checkedOutputs(raw, parent) {
+	const key = parent ? `${parent}.job-results` : "checks";
+	const results = parse(raw, key);
+	assert(Object.keys(results).length, `${key} must not be empty`);
+	for (const [id, result] of Object.entries(results)) {
+		const job = parent ? `${parent}.${id}` : id;
+		assert.equal(
+			result?.result,
+			"success",
+			`Required job ${job} did not succeed`,
+		);
+		const outputs = object(result.outputs, `${job}.outputs`);
+		yield [job, outputs];
+		// A reusable validation workflow can forward its own jobs via toJSON(jobs).
+		if (parent === undefined && Object.hasOwn(outputs, "job-results"))
+			yield* checkedOutputs(outputs["job-results"], job);
+	}
+}
+
 const promotionContract = {
 	builder(workflow, actionRepository) {
 		if (workflow === "") {
@@ -35,17 +54,9 @@ const promotionContract = {
 	},
 
 	collect(rawResults) {
-		const results = parse(rawResults, "job-results");
-		assert(Object.keys(results).length, "job-results must not be empty");
 		const built = new Map();
 		const validated = new Map();
-		for (const [job, result] of Object.entries(results)) {
-			assert.equal(
-				result?.result,
-				"success",
-				`Required job ${job} did not succeed`,
-			);
-			const outputs = object(result.outputs, `${job}.outputs`);
+		for (const [job, outputs] of checkedOutputs(rawResults)) {
 			assert(
 				!(outputs["built-images"] && outputs["validated-images"]),
 				"Build and validation must be separate jobs",
@@ -68,7 +79,10 @@ const promotionContract = {
 				}
 			}
 		}
-		assert(built.size > 0, "Missing built-images from candidate producers");
+		assert(
+			built.size > 0,
+			"Include the candidate build in needs or forward job-results from the validation workflow",
+		);
 		assert.deepEqual(
 			validated,
 			built,

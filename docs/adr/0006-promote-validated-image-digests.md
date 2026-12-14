@@ -145,6 +145,6 @@ cover PR, branch and release tags; hosted PR tests do not claim a real release r
 
 ## Extension
 
-[ADR 0013](0013-promote-to-additional-destinations.md) extends the same-repository
-publication restriction with explicitly configured additional destinations, while
-retaining the original candidate validation and journal guarantees.
+[ADR 0013](0013-promote-to-additional-destinations.md) supersedes the
+`job-results` input with `checks` and allows explicit copies to other repositories
+through `copy-to`. The candidate validation and journal guarantees still apply.

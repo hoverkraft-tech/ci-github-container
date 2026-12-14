@@ -278,15 +278,13 @@ jobs:
       packages: write
       pull-requests: read
     with:
-      job-results: ${{ toJSON(needs) }}
-      additional-destinations: |
+      checks: ${{ toJSON(needs) }}
+      copy-to: &promotion-copies |
         {
-          "test-candidate-${{ github.run_id }}-${{ github.run_attempt }}-single": [
-            "ghcr.io/${{ github.repository }}/test-promoted-${{ github.run_id }}-${{ github.run_attempt }}-single:1.2.3"
-          ],
-          "test-candidate-${{ github.run_id }}-${{ github.run_attempt }}-multi": [
+          "test-candidate-${{ github.run_id }}-${{ github.run_attempt }}-single":
+            "ghcr.io/${{ github.repository }}/test-promoted-${{ github.run_id }}-${{ github.run_attempt }}-single:1.2.3",
+          "test-candidate-${{ github.run_id }}-${{ github.run_attempt }}-multi":
             "ghcr.io/${{ github.repository }}/test-promoted-${{ github.run_id }}-${{ github.run_attempt }}-multi:1.2.3"
-          ]
         }
     secrets:
       oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
@@ -364,16 +362,8 @@ jobs:
       packages: write
       pull-requests: read
     with:
-      job-results: ${{ toJSON(needs) }}
-      additional-destinations: |
-        {
-          "test-candidate-${{ github.run_id }}-${{ github.run_attempt }}-single": [
-            "ghcr.io/${{ github.repository }}/test-promoted-${{ github.run_id }}-${{ github.run_attempt }}-single:1.2.3"
-          ],
-          "test-candidate-${{ github.run_id }}-${{ github.run_attempt }}-multi": [
-            "ghcr.io/${{ github.repository }}/test-promoted-${{ github.run_id }}-${{ github.run_attempt }}-multi:1.2.3"
-          ]
-        }
+      checks: ${{ toJSON(needs) }}
+      copy-to: *promotion-copies
       build-workflow: ${{ github.repository }}/.github/workflows/docker-build-images.yml
     secrets:
       oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
