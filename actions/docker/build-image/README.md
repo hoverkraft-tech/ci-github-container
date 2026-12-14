@@ -83,7 +83,7 @@ permissions:
 ## Usage
 
 ````yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/build-image@3473c05d91cce6e29c8bf688be5dfd51a533221c # feat/unified-ci-reports
+- uses: hoverkraft-tech/ci-github-container/actions/docker/build-image@dbedfb4cb17babf5aaf490ae9ff0a18da81cac08 # 4.3.0
   with:
     # Publish to the registry. When false, load the image locally for testing without publication.
     # Incompatible with candidate, multi-platform and registry cache modes.

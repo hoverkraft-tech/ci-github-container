@@ -147,7 +147,7 @@ on:
 permissions: {}
 jobs:
   docker-promote-images:
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@92518e114a7c26c7cf11bec51f4c7ef6f10484c2 # feat/unified-ci-reports
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@dbedfb4cb17babf5aaf490ae9ff0a18da81cac08 # 4.3.0
     permissions:
       actions: read
       attestations: read
