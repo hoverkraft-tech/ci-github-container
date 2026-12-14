@@ -36,7 +36,7 @@ It uses the [docker/metadata-action](https://github.com/docker/metadata-action) 
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/get-image-metadata@dbedfb4cb17babf5aaf490ae9ff0a18da81cac08 # 4.3.0
+- uses: hoverkraft-tech/ci-github-container/actions/docker/get-image-metadata@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
   with:
     # OCI registry where to pull and push images
     # This input is required.
