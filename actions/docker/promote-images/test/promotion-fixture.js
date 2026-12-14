@@ -84,6 +84,8 @@ export function createPromotion(overrides = {}) {
 					"Copies must be journaled before registry writes",
 				);
 				if (state.failCopy) throw new Error("Registry copy failed");
+				if (state.failAttachments && args.includes("--referrers"))
+					throw new Error("Attachment copy failed");
 				state.copies.push(args.at(-1));
 				if (state.cancelAfterCopy) state.run.status = "completed";
 				return { stdout: "" };

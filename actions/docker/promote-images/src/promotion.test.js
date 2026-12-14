@@ -419,7 +419,7 @@ describe("ImagePromotion.promote", () => {
 			});
 		});
 
-		it("copies security evidence and verifies the destination digest and signer", async () => {
+		it("copies the image before its evidence and verifies the destination digest and signer", async () => {
 			// Arrange
 			const { state, promotion } = createPromotion({
 				copyTo: extraDestination,
@@ -430,8 +430,17 @@ describe("ImagePromotion.promote", () => {
 			await promotion.promote({ backend: candidate() });
 
 			// Assert
-			const copy = state.commands.find(([command]) => command === "regctl");
-			assert(copy.includes("--referrers") && copy.includes("--digest-tags"));
+			const [image, evidence] = state.commands.filter(
+				([command]) => command === "regctl",
+			);
+			assert.equal(image.at(-1), target);
+			assert(
+				!image.includes("--referrers") && !image.includes("--digest-tags"),
+			);
+			assert.equal(evidence.at(-1), target);
+			assert(
+				evidence.includes("--referrers") && evidence.includes("--digest-tags"),
+			);
 			const verification = state.commands.find(
 				([command]) => command === "cosign",
 			);
@@ -487,6 +496,11 @@ describe("ImagePromotion.promote", () => {
 
 		for (const [name, override, error] of [
 			["copy failure", { failCopy: true }, /Registry copy failed/],
+			[
+				"attachment failure",
+				{ failAttachments: true },
+				/Attachment copy failed/,
+			],
 			[
 				"invalid copied signature",
 				{ badDestinationSignature: true },

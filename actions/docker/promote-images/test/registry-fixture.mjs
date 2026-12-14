@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { ImagePromotion } from "../src/promotion.js";
 
 export async function prepare(
 	exec,
@@ -99,14 +100,7 @@ export async function prepare(
 // The existing hosted promotion fixture verifies real builder signatures/provenance.
 export async function copy(exec, images) {
 	for (const { source, target, destination } of Object.values(images)) {
-		await exec.exec("regctl", [
-			"image",
-			"copy",
-			"--referrers",
-			"--digest-tags",
-			source,
-			target,
-		]);
+		await ImagePromotion.copyImage(exec, source, target);
 		await exec.exec("docker", [
 			"buildx",
 			"imagetools",
