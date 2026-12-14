@@ -69,15 +69,11 @@ jobs:
       security-events: write
       statuses: write
 
-  test-action-docker-mirror-image:
+  test-action-docker-promote-images:
     needs: lint
-    uses: $/.github/workflows/__test-action-docker-mirror-image.yml
+    uses: $/.github/workflows/__test-action-docker-promote-images.yml
     permissions:
       contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
 
   test-action-docker-test-image:
     needs: lint
