@@ -63,9 +63,7 @@ jobs:
     permissions:
       actions: read
       contents: read
-      issues: write
       packages: read
-      pull-requests: write
       security-events: write
       statuses: write
 
@@ -81,16 +79,12 @@ jobs:
     permissions:
       actions: read
       contents: read
-      id-token: write
       packages: read
-      pull-requests: write
-      security-events: write
 
   test-action-docker-build-image:
     needs: lint
     uses: $/.github/workflows/__test-action-docker-build-image.yml
     permissions:
-      actions: read
       contents: read
       packages: write
 
@@ -98,7 +92,6 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-action-docker-create-images-manifests.yml
     permissions:
-      actions: read
       attestations: write
       contents: read
       id-token: write
@@ -110,7 +103,6 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-action-docker-setup.yml
     permissions:
-      actions: read
       contents: read
 
   test-action-docker-prune-pull-requests-image-tags:
@@ -123,35 +115,30 @@ jobs:
       id-token: write
       issues: read
       packages: write
-      pull-requests: write
-      security-events: write
+      pull-requests: read
 
   test-action-get-image-metadata:
     needs: lint
     uses: $/.github/workflows/__test-action-get-image-metadata.yml
     permissions:
-      actions: read
       contents: read
 
   test-action-action-get-image-name:
     needs: lint
     uses: $/.github/workflows/__test-action-get-image-name.yml
     permissions:
-      actions: read
       contents: read
 
   test-action-helm-parse-chart-uri:
     needs: lint
     uses: $/.github/workflows/__test-action-helm-parse-chart-uri.yml
     permissions:
-      actions: read
       contents: read
 
   test-action-helm-sign-chart:
     needs: lint
     uses: $/.github/workflows/__test-action-helm-sign-chart.yml
     permissions:
-      actions: read
       contents: read
       id-token: write
       packages: write
@@ -160,7 +147,6 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-action-helm-update-chart-values.yml
     permissions:
-      actions: read
       contents: read
 
   test-action-helm-prepare-chart:
@@ -169,10 +155,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
 
   test-action-helm-lint-chart:
     needs: lint
@@ -180,10 +162,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
 
   test-action-helm-release-chart:
     needs: lint
@@ -193,8 +171,6 @@ jobs:
       contents: read
       id-token: write
       packages: write
-      pull-requests: write
-      security-events: write
 
   test-action-helm-test-chart:
     needs: lint
@@ -206,8 +182,7 @@ jobs:
       id-token: write
       issues: read
       packages: write
-      pull-requests: write
-      security-events: write
+      pull-requests: read
 
   test-workflow-docker-build-images-building:
     name: Test docker build images - Building
@@ -230,7 +205,6 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-workflow-docker-build-images-caching.yml
     permissions:
-      actions: read
       attestations: write
       contents: read
       id-token: write
@@ -245,7 +219,6 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-workflow-docker-build-images-multi-registry.yml
     permissions:
-      actions: read
       attestations: write
       contents: read
       id-token: write
@@ -260,7 +233,6 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-workflow-docker-build-images-platforms-and-signing.yml
     permissions:
-      actions: read
       attestations: write
       contents: read
       id-token: write
@@ -275,7 +247,6 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-workflow-docker-build-images-attestation.yml
     permissions:
-      actions: read
       attestations: write
       contents: read
       id-token: write
