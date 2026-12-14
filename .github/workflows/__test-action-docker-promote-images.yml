@@ -49,7 +49,7 @@ jobs:
           REGCTL_CONFIG: &regctl-config ${{ runner.temp }}/regctl-copy-fixture.json
         with:
           script: |
-            const { prepare } = require('./tests/docker-promote-images/registry-fixture.mjs');
+            const { prepare } = require('./actions/docker/promote-images/test/registry-fixture.mjs');
             for (const registry of [process.env.SOURCE_REGISTRY, process.env.DESTINATION_REGISTRY]) {
               await exec.exec('regctl', ['registry', 'set', registry, '--tls', 'disabled']);
             }
@@ -62,7 +62,7 @@ jobs:
           IMAGES: ${{ steps.fixtures.outputs.result }}
         with:
           script: |
-            const { copy } = require('./tests/docker-promote-images/registry-fixture.mjs');
+            const { copy } = require('./actions/docker/promote-images/test/registry-fixture.mjs');
             await copy(exec, JSON.parse(process.env.IMAGES));
 
       - name: Assert - Check digests, platforms, OCI referrers and signature tags
@@ -70,5 +70,5 @@ jobs:
         env: *copy-inputs
         with:
           script: |
-            const { verify } = require('./tests/docker-promote-images/registry-fixture.mjs');
+            const { verify } = require('./actions/docker/promote-images/test/registry-fixture.mjs');
             await verify(exec, JSON.parse(process.env.IMAGES));

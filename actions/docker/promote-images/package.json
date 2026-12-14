@@ -4,8 +4,8 @@
 	"description": "Promote verified Docker images by digest",
 	"type": "module",
 	"scripts": {
-		"test": "node --test '--test-coverage-include=src/**' '--test-coverage-exclude=src/**/*.test.js'",
-		"test:watch": "node --test --watch"
+		"test": "node --test '--test-coverage-include=src/**' '--test-coverage-exclude=src/**/*.test.js' src/*.test.js",
+		"test:watch": "node --test --watch src/*.test.js"
 	},
 	"author": "hoverkraft",
 	"license": "MIT",
