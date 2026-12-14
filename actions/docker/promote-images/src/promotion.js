@@ -281,20 +281,26 @@ class ImagePromotion {
 		}
 	}
 
+	static async copyImage(exec, source, target) {
+		// regctl pushes referrers before their subject. Seed the untagged digest
+		// first so attachments cannot race to create a new GHCR package.
+		await exec.getExecOutput("regctl", ["image", "copy", source, target]);
+		await exec.getExecOutput("regctl", [
+			"image",
+			"copy",
+			"--referrers",
+			"--digest-tags",
+			source,
+			target,
+		]);
+	}
+
 	async publishDestination(image, destination) {
 		const source = `${image.registry}/${image.repository}@${image.digest}`;
 		const repository = destination.slice(0, destination.lastIndexOf(":"));
 		const target = `${repository}@${image.digest}`;
 		if (target !== source) {
-			// Copy immutable content and its security evidence before exposing the tag.
-			await this.command("regctl", [
-				"image",
-				"copy",
-				"--referrers",
-				"--digest-tags",
-				source,
-				target,
-			]);
+			await ImagePromotion.copyImage(this.exec, source, target);
 			await new ImageVerification({
 				images: JSON.stringify([target]),
 				identityRegexp: this.builder.identityRegexp,
