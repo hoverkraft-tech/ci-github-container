@@ -182,7 +182,7 @@ on:
 permissions: {}
 jobs:
   docker-promote-images:
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@cea191cf4286a974ba8fcc28cee6d6b9f74a627e # feat/docker-mirror-image
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@dbedfb4cb17babf5aaf490ae9ff0a18da81cac08 # 4.3.0
     permissions:
       actions: read
       attestations: read
