@@ -34,7 +34,7 @@ Action to forge the name of a given image including registry, repository and giv
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/get-image-name@3feb56e45f82273a7eded46ac3b9364c08337cee # 3.0.0
+- uses: hoverkraft-tech/ci-github-container/actions/docker/get-image-name@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
   with:
     # OCI registry to prefix the image full name
     oci-registry: ""

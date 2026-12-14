@@ -69,7 +69,7 @@ on:
 permissions: {}
 jobs:
   prepare-chart-release:
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/prepare-chart-release.yml@3feb56e45f82273a7eded46ac3b9364c08337cee # 3.0.0
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/prepare-chart-release.yml@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
     permissions:
       actions: write
       contents: write
