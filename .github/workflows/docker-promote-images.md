@@ -15,14 +15,10 @@
 
 Promote candidate digests after successful validation, without rebuilding images.
 
-## Validation contract
+## Promote after validation
 
-Pass `job-results: ${{ toJSON(needs) }}` and list every required check and candidate
-producer in the calling job's `needs`. Producers return `built-images`; validation
-jobs return `validated-images` containing exactly the entries they tested by digest.
-All dependency results must be `success`. Missing, conflicting or stale evidence
-fails promotion. Callers own the required check inventory and must not replace
-actual `needs` results with manually constructed success values.
+Build with `candidate: true` and test the resulting images by digest. The test job
+returns the exact `built-images` entries it tested as `validated-images`.
 
 ```yaml
 validate:
@@ -35,38 +31,56 @@ validate:
       env:
         IMAGES: ${{ needs.candidates.outputs.built-images }}
       run: ./test-candidate-images "$IMAGES"
-promote:
-  if: always()
-  needs: [candidates, validate, lint]
-  uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@a5dc1ea7c1f4c2dffc3267c5be7304d01284f2ec # 4.2.1
-  permissions:
-    actions: read
-    attestations: read
-    contents: read
-    deployments: write
-    packages: write
-    pull-requests: read
-  with:
-    job-results: ${{ toJSON(needs) }}
-  secrets:
-    oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-Pin the reusable workflow to a reviewed release SHA. The example assumes a
-`candidate: true` build and an existing application-specific validation script.
+In the [promotion job](#usage), list the build, tests and required checks in
+`needs`. Pass `checks` unchanged. Every listed job must succeed and every built
+image must match a tested image. Promotion cannot check a job omitted from `needs`.
+
+```yaml
+needs: [candidates, validate, lint]
+with:
+  checks: ${{ toJSON(needs) }}
+secrets:
+  oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
+```
+
+If a reusable workflow runs the build and tests, expose `${{ toJSON(jobs) }}`
+as its `job-results` output. Use `needs: validate` and the same `checks` expression.
+Promotion checks both the workflow and its jobs.
+
 Signatures and provenance from Docker build images are required. Promotion checks
 the candidate tag/digest, exact manifest bytes, source ref and current run/attempt.
 Candidate metadata can only request same-repository tags in the authorized prefix.
-To publish the validated digest elsewhere, explicitly configure `additional-destinations`.
 
-## Additional registries and repositories
+## Copy a validated image to another repository
 
-`additional-destinations` maps candidate image names to fully qualified tagged refs:
-`{"app":["docker.io/example/app:1.2.3"]}`. Original destinations remain unchanged.
-Each different registry requires its own credentials through the optional secret
-`destination-credentials`: `{"docker.io":{"username":"...","password":"..."}}`.
-Pass this JSON from a repository secret or construct it using `toJSON` for each
-credential. Another repository on the source registry reuses its existing login.
+Keep the original tags and use `copy-to` to publish the same digest elsewhere.
+For a single image, supply the full target tag directly.
+
+```yaml
+with:
+  checks: ${{ toJSON(needs) }}
+  copy-to: docker.io/example/app:1.2.3
+secrets:
+  oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
+  destination-credentials: ${{ secrets.DOCKER_HUB_CREDENTIALS }}
+```
+
+For several images, use the build names as keys. Each value is one tagged
+reference or a list. Images omitted from the map keep only their original tags.
+
+```yaml
+copy-to: |
+  {
+    "api": "docker.io/example/api:1.2.3",
+    "web": ["docker.io/example/web:1.2.3", "docker.io/example/web:latest"]
+  }
+```
+
+Another repository on the same registry reuses its login. For other registries,
+store credentials per host in the secret, for example
+`{"docker.io":{"username":"...","password":"..."}}`.
 
 Copies preserve the digest, platforms, OCI referrers and legacy signature tags.
 The destination signature and original build provenance are verified before its
@@ -86,8 +100,8 @@ The builder must preserve the candidate metadata and current-run provenance cont
 ## Publication and recovery
 
 The workflow serializes promotions per calling repository and records validated
-claims for all original and additional destinations through GitHub deployments in `ci-image-promotion`. No app credentials or
-external database are required. All writers of the destinations must use this
+claims for all destinations through GitHub deployments in `ci-image-promotion`.
+No app credentials or external database are required. All writers must use this
 workflow. Retain these journal records while destinations may be reused; deleting
 them removes supersession protection. A newer claim blocks older runs even when
 its publication fails or is interrupted.
@@ -118,15 +132,15 @@ and [ADR 0013](../../docs/adr/0013-promote-to-additional-destinations.md).
 
 ### Workflow Call Inputs
 
-| **Input**                     | **Description**                                                                                                                                                                                                                              | **Required** | **Type**   | **Default**         |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- | ------------------- |
-| **`job-results`**             | Direct dependency results from toJSON(needs), including candidate and validation outputs.                                                                                                                                                    | **true**     | **string** | -                   |
-| **`build-workflow`**          | Trusted builder as owner/repository/.github/workflows/file.yml, without a ref. Defaults to docker-build-images.yml in the promotion action's repository. Used for both signatures and provenance; override when the builder lives elsewhere. | **false**    | **string** | -                   |
-| **`additional-destinations`** | JSON object mapping validated image names to additional fully qualified tagged destinations.                                                                                                                                                 | **false**    | **string** | `{}`                |
-| **`oci-registry`**            | Authorized publication registry hostname.                                                                                                                                                                                                    | **false**    | **string** | `ghcr.io`           |
-| **`repository`**              | Authorized image repository prefix; defaults to the calling repository.                                                                                                                                                                      | **false**    | **string** | -                   |
-| **`oci-registry-username`**   | Registry username; defaults to the calling repository owner.                                                                                                                                                                                 | **false**    | **string** | -                   |
-| **`runs-on`**                 | JSON array of runner labels. Requires Docker and GitHub CLI.                                                                                                                                                                                 | **false**    | **string** | `["ubuntu-latest"]` |
+| **Input**                   | **Description**                                                                                                                                                                                                                              | **Required** | **Type**   | **Default**         |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- | ------------------- |
+| **`checks`**                | Pass `toJSON(needs)` to require successful builds and tests. List the candidate build, its validation and any other required checks in `needs`.                                                                                              | **true**     | **string** | -                   |
+| **`copy-to`**               | Also publish to a tag such as `docker.io/example/app:1.2.3`. For multiple images, pass a JSON map of image names to tags or lists of tags. Omit to publish only the original tags.                                                           | **false**    | **string** | -                   |
+| **`build-workflow`**        | Trusted builder as owner/repository/.github/workflows/file.yml, without a ref. Defaults to docker-build-images.yml in the promotion action's repository. Used for both signatures and provenance; override when the builder lives elsewhere. | **false**    | **string** | -                   |
+| **`oci-registry`**          | Authorized publication registry hostname.                                                                                                                                                                                                    | **false**    | **string** | `ghcr.io`           |
+| **`repository`**            | Authorized image repository prefix; defaults to the calling repository.                                                                                                                                                                      | **false**    | **string** | -                   |
+| **`oci-registry-username`** | Registry username; defaults to the calling repository owner.                                                                                                                                                                                 | **false**    | **string** | -                   |
+| **`runs-on`**               | JSON array of runner labels. Requires Docker and GitHub CLI.                                                                                                                                                                                 | **false**    | **string** | `["ubuntu-latest"]` |
 
 <!-- inputs:end -->
 <!-- outputs:start -->
@@ -168,7 +182,7 @@ on:
 permissions: {}
 jobs:
   docker-promote-images:
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@ffc6748e8318f60bfa52ff679b75bae18b17951b # feat/docker-mirror-image
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@cea191cf4286a974ba8fcc28cee6d6b9f74a627e # feat/docker-mirror-image
     permissions:
       actions: read
       attestations: read
@@ -184,16 +198,15 @@ jobs:
       # JSON object mapping each additional registry hostname to its username and password.
       destination-credentials: ""
     with:
-      # Direct dependency results from toJSON(needs), including candidate and validation outputs.
+      # Pass `toJSON(needs)` to require successful builds and tests. List the candidate build, its validation and any other required checks in `needs`.
       # This input is required.
-      job-results: ""
+      checks: ""
+
+      # Also publish to a tag such as `docker.io/example/app:1.2.3`. For multiple images, pass a JSON map of image names to tags or lists of tags. Omit to publish only the original tags.
+      copy-to: ""
 
       # Trusted builder as owner/repository/.github/workflows/file.yml, without a ref. Defaults to docker-build-images.yml in the promotion action's repository. Used for both signatures and provenance; override when the builder lives elsewhere.
       build-workflow: ""
-
-      # JSON object mapping validated image names to additional fully qualified tagged destinations.
-      # Default: `{}`
-      additional-destinations: "{}"
 
       # Authorized publication registry hostname.
       # Default: `ghcr.io`
