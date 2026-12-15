@@ -1,8 +1,14 @@
+<!-- header:start -->
+
 # Continuous Integration - GitHub - Container
 
 <div align="center">
-  <img src=".github/logo.svg" width="60" alt="CI GitHub Container logo" />
+  <img src=".github/logo.svg" width="60px" align="center" alt="hoverkraft-tech/ci-github-container" />
 </div>
+
+---
+
+<!-- header:end -->
 
 [![Continuous Integration](https://github.com/hoverkraft-tech/ci-github-container/actions/workflows/__main-ci.yml/badge.svg)](https://github.com/hoverkraft-tech/ci-github-container/actions/workflows/__main-ci.yml)
 
