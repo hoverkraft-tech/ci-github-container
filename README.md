@@ -36,6 +36,21 @@ Pin external actions and workflows to a reviewed commit SHA.
 Use a Linux runner with Docker for image builds and tests. Supply registry
 credentials for publication and cluster access for Helm installation tests.
 
+<!-- workflows:start -->
+
+## Reusable workflows
+
+| Workflow                                                                                | Description                                                                                 |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [Docker build images](.github/workflows/docker-build-images.md)                         | Workflow to build multiple Docker images.                                                   |
+| [Docker promote images](.github/workflows/docker-promote-images.md)                     | Promote candidate digests after successful validation, without rebuilding images.           |
+| [Helm chart CI](.github/workflows/helm-chart-ci.md)                                     | Prepare, lint and install one root Helm chart on a single runner.                           |
+| [Helm chart release](.github/workflows/helm-chart-release.md)                           | Validate and publish the same prepared Helm chart archive.                                  |
+| [Prepare Helm Chart Release](.github/workflows/prepare-chart-release.md)                | Prepare committed Helm versions for a manual or scheduled release.                          |
+| [Prune pull requests images tags](.github/workflows/prune-pull-requests-images-tags.md) | Workflow to prune closed pull request image tags for organization- and user-owned packages. |
+
+<!-- workflows:end -->
+
 <!-- actions:start -->
 
 ## Actions
@@ -73,21 +88,6 @@ credentials for publication and cluster access for Helm installation tests.
 | [Update chart values](actions/helm/update-chart-values/README.md)           | Updates Helm chart values files before release.                                                  |
 
 <!-- actions:end -->
-
-<!-- workflows:start -->
-
-## Reusable workflows
-
-| Workflow                                                                                | Description                                                                                 |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [Docker build images](.github/workflows/docker-build-images.md)                         | Workflow to build multiple Docker images.                                                   |
-| [Docker promote images](.github/workflows/docker-promote-images.md)                     | Promote candidate digests after successful validation, without rebuilding images.           |
-| [Helm chart CI](.github/workflows/helm-chart-ci.md)                                     | Prepare, lint and install one root Helm chart on a single runner.                           |
-| [Helm chart release](.github/workflows/helm-chart-release.md)                           | Validate and publish the same prepared Helm chart archive.                                  |
-| [Prepare Helm Chart Release](.github/workflows/prepare-chart-release.md)                | Prepare committed Helm versions for a manual or scheduled release.                          |
-| [Prune pull requests images tags](.github/workflows/prune-pull-requests-images-tags.md) | Workflow to prune closed pull request image tags for organization- and user-owned packages. |
-
-<!-- workflows:end -->
 
 See the [documentation index](docs/README.md) for additional guides or the
 [development guide](docs/development/action-distributions.md) for local checks.
