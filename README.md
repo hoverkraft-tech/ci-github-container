@@ -24,10 +24,9 @@
 
 ## Overview
 
-[Build Docker images](.github/workflows/docker-build-images.md),
-[test them](actions/docker/test-image/README.md) and
-[promote the tested digests](.github/workflows/docker-promote-images.md).
-For Kubernetes projects, start with [Helm chart CI](.github/workflows/helm-chart-ci.md).
+This repository provides opinionated GitHub Actions and reusable workflows for
+building, testing, signing and publishing container images and Helm charts.
+Teams can promote tested images by digest without rebuilding them.
 
 ## Prerequisites
 
