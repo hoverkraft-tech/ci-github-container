@@ -16,18 +16,19 @@ jobs:
       id-token: write
       packages: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Arrange isolated chart version
+      - name: Arrange - Prepare isolated chart version
         id: arrange
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             core.setOutput('tag', `0.1.0-ci.${context.runId}.${process.env.GITHUB_RUN_ATTEMPT}.sign-chart`);
 
-      - name: Prepare release fixture
+      - name: Arrange - Prepare release fixture
         id: prepare
         uses: $/actions/helm/prepare-chart
         with:
@@ -46,7 +47,8 @@ jobs:
           helm-repositories: |
             valkey https://valkey.io/valkey-helm/
 
-      - id: release-chart
+      - name: Arrange - Publish an unsigned chart
+        id: release-chart
         uses: $/actions/helm/release-chart
         with:
           archive: ${{ steps.prepare.outputs.archive }}
@@ -56,17 +58,17 @@ jobs:
           oci-repository: ${{ github.repository }}/charts/application-sign-chart-test
           sign: "false"
 
-      - name: Install Cosign for verification
+      - name: Arrange - Install Cosign for verification
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
-      - name: Authenticate Cosign for unsigned verification
+      - name: Arrange - Authenticate Cosign for unsigned verification
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ github.token }}
 
-      - name: Assert chart is unsigned before signing
+      - name: Assert - Chart is unsigned before signing
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           RELEASED_IMAGE_DIGEST: ${{ steps.release-chart.outputs.image-digest }}
@@ -92,7 +94,7 @@ jobs:
           oci-registry-password: ${{ github.token }}
           charts: ${{ steps.release-chart.outputs.image }}@${{ steps.release-chart.outputs.digest }}
 
-      - name: Assert chart signature exists after signing
+      - name: Assert - Chart signature exists after signing
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           RELEASED_IMAGE_DIGEST: ${{ steps.release-chart.outputs.image-digest }}
@@ -122,7 +124,7 @@ jobs:
             assert.notEqual(wrongIdentity.exitCode, 0, 'Signature verification accepted the wrong workflow identity');
             assert.match(`${wrongIdentity.stderr}\n${wrongIdentity.stdout}`, /identit(?:y|ies).*match|match.*identit(?:y|ies)/i);
 
-      - name: Clean prepared fixture
+      - name: Cleanup - Clean prepared fixture
         if: ${{ always() && steps.prepare.outputs.archive != '' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:

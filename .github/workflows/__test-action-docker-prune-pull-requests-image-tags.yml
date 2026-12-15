@@ -21,7 +21,8 @@ jobs:
       tag: ${{ steps.prepare-variables.outputs.tag }}
       packages: ${{ steps.prepare-variables.outputs.packages }}
     steps:
-      - id: prepare-variables
+      - name: Arrange - Generate test package names
+        id: prepare-variables
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SECRETS_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -198,17 +199,19 @@ jobs:
       actions: read
       packages: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: $/actions/docker/setup
+      - name: Arrange - Set up Docker
+        uses: $/actions/docker/setup
         with:
           oci-registry: ghcr.io
           oci-registry-username: ${{ github.repository_owner }}
           oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Generate an image tag that should be deleted
+      - name: Arrange - Generate an image tag that should be deleted
         env:
           BASE_IMAGE: ${{ needs.arrange-verify.outputs.base-image }}
           IMAGE_NAME: ${{ env.IMAGE_NAME }}
@@ -221,7 +224,8 @@ jobs:
             --tag "$NEW_IMAGE" \
             "$BASE_IMAGE"
 
-      - id: prune-pull-requests-image-tags
+      - name: Act - Prune obsolete pull request image tags
+        id: prune-pull-requests-image-tags
         uses: $/actions/docker/prune-pull-requests-image-tags
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -325,11 +329,13 @@ jobs:
               assert.equal(packageVersionExists, false, `Package version "${process.env.TAG_TO_DELETE}" has not been deleted`);
             }
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: $/actions/docker/setup
+      - name: Arrange - Set up Docker
+        uses: $/actions/docker/setup
         with:
           oci-registry: ghcr.io
           oci-registry-username: ${{ github.repository_owner }}
@@ -369,11 +375,12 @@ jobs:
       packages: write
     if: always()
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Delete test packages
+      - name: Cleanup - Delete test packages
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PACKAGES: ${{ needs.arrange-prepare-variables.outputs.packages }}

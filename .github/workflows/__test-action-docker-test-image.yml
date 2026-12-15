@@ -28,18 +28,20 @@ jobs:
     env:
       IMAGE: ghcr.io/hoverkraft-tech/ci-github-container/application-test:0.1.0@sha256:e5cc91762bc2b09276ab2b56d88583dd11522cc80b61e63dac7b4ac0f0d04c77
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: $/actions/docker/setup
+      - name: Arrange - Set up Docker
+        uses: $/actions/docker/setup
         with:
           setup-docker: false
           setup-buildx: false
           oci-registry-username: ${{ github.actor }}
           oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Arrange native suites and a caller-owned container
+      - name: Arrange - Prepare native suites and a caller-owned container
         id: arrange
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
@@ -112,13 +114,13 @@ jobs:
           working-directory: ${{ steps.arrange.outputs.root }}/timeout
           timeout: "10"
 
-      - name: Download failed test reports
+      - name: Arrange - Download the test report for verification
         uses: hoverkraft-tech/ci-github-common/actions/download-artifact@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
         with:
           artifact-ids: ${{ steps.failing.outputs.report-artifact-id }}
           path: ${{ steps.arrange.outputs.root }}/download
 
-      - name: Assert public results, retained failures and resource ownership
+      - name: Assert - Public results, retained failures and resource ownership
         if: ${{ !cancelled() && steps.arrange.outcome == 'success' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
@@ -174,12 +176,12 @@ jobs:
             const containers = await exec.getExecOutput('docker', ['container', 'ls', '-aq', '--filter', 'label=io.hoverkraft.container-test']);
             assert.equal(containers.stdout.trim(), '');
 
-      - name: Discard verified negative fixture results
+      - name: Cleanup - Discard verified negative fixture results
         uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
         with:
           artifact-ids: ${{ steps.failing.outputs.report-artifact-id }},${{ steps.timeout.outputs.report-artifact-id }}
 
-      - name: Clean caller fixture
+      - name: Cleanup - Clean caller fixture
         if: ${{ always() && steps.arrange.outputs.root != '' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:

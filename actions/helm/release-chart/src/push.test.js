@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { describe, it } from "node:test";
 import yaml from "yaml";
 import { pushChart } from "./index.js";
 
@@ -107,137 +107,180 @@ function assertOutputs(state) {
 	});
 }
 
-test("successful chart pushes return the immutable digest without waiting", async (t) => {
-	const f = fixture(t);
-	await f.run();
-	assertOutputs(f.state);
-	assert.equal(f.state.pushes.length, 1);
-	assert.notEqual(f.state.pushes[0].args[1], f.archive);
-	assert.equal(f.state.pushes[0].archive, fs.readFileSync(f.archive, "utf8"));
-	assert.deepEqual(f.state.delays, []);
-	assertCleanup(f);
-});
+describe("helm/release-chart - push", () => {
+	it("successful chart pushes return the immutable digest without waiting", async (t) => {
+		// Arrange
+		const f = fixture(t);
 
-for (const errorStream of ["stderr", "stdout"]) {
-	test(`chart tag visibility failures on ${errorStream} retry the unchanged archive`, async (t) => {
-		const f = fixture(t, { visibleAfter: 90000, errorStream });
+		// Act
 		await f.run();
+
+		// Assert
 		assertOutputs(f.state);
-		assert(f.state.elapsed >= 90000 && f.state.elapsed <= 180000);
-		assert.equal(
-			f.state.commands.filter((args) => args[0] === "package").length,
-			0,
-		);
-		assert.equal(
-			f.state.commands.filter((args) => args[1] === "login").length,
-			1,
-		);
-		for (const push of f.state.pushes)
-			assert.deepEqual(push, f.state.pushes[0]);
+		assert.equal(f.state.pushes.length, 1);
+		assert.notEqual(f.state.pushes[0].args[1], f.archive);
+		assert.equal(f.state.pushes[0].archive, fs.readFileSync(f.archive, "utf8"));
+		assert.deepEqual(f.state.delays, []);
 		assertCleanup(f);
 	});
-}
 
-test("persistent chart tag failures stop after bounded retries and clean credentials", async (t) => {
-	const f = fixture(t, { visibleAfter: Infinity });
-	await assert.rejects(f.run, /failed to perform "Tag" on destination/);
-	assert(f.state.pushes.length > 1 && f.state.pushes.length <= 6);
-	assert(f.state.elapsed <= 180000);
-	assert.equal(f.state.delays.length, f.state.pushes.length - 1);
-	assert.deepEqual(f.state.outputs, {});
-	assertCleanup(f);
-});
+	for (const errorStream of ["stderr", "stdout"]) {
+		it(`chart tag visibility failures on ${errorStream} retry the unchanged archive`, async (t) => {
+			// Arrange
+			const f = fixture(t, { visibleAfter: 90000, errorStream });
 
-for (const pushError of [
-	"unauthorized",
-	"403 Forbidden",
-	"chart archive not found",
-]) {
-	test(`chart pushes fail immediately for ${pushError}`, async (t) => {
-		const f = fixture(t, { visibleAfter: Infinity, pushError });
-		await assert.rejects(f.run, (error) => error.message.includes(pushError));
-		assert.equal(f.state.pushes.length, 1);
-		assert.deepEqual(f.state.delays, []);
+			// Act
+			await f.run();
+
+			// Assert
+			assertOutputs(f.state);
+			assert(f.state.elapsed >= 90000 && f.state.elapsed <= 180000);
+			assert.equal(
+				f.state.commands.filter((args) => args[0] === "package").length,
+				0,
+			);
+			assert.equal(
+				f.state.commands.filter((args) => args[1] === "login").length,
+				1,
+			);
+			for (const push of f.state.pushes)
+				assert.deepEqual(push, f.state.pushes[0]);
+			assertCleanup(f);
+		});
+	}
+
+	it("persistent chart tag failures stop after bounded retries and clean credentials", async (t) => {
+		// Arrange
+		const f = fixture(t, { visibleAfter: Infinity });
+
+		// Act and assert
+		await assert.rejects(f.run, /failed to perform "Tag" on destination/);
+		assert(f.state.pushes.length > 1 && f.state.pushes.length <= 6);
+		assert(f.state.elapsed <= 180000);
+		assert.equal(f.state.delays.length, f.state.pushes.length - 1);
 		assert.deepEqual(f.state.outputs, {});
 		assertCleanup(f);
 	});
-}
 
-test("a push without an immutable digest fails without publishing outputs", async (t) => {
-	const f = fixture(t, { output: `Pushed: ${image}\n` });
-	await assert.rejects(
-		f.run,
-		/did not return a chart reference and SHA-256 manifest digest/,
-	);
-	assert.equal(f.state.pushes.length, 1);
-	assert.deepEqual(f.state.outputs, {});
-	assertCleanup(f);
-});
+	for (const pushError of [
+		"unauthorized",
+		"403 Forbidden",
+		"chart archive not found",
+	]) {
+		it(`chart pushes fail immediately for ${pushError}`, async (t) => {
+			// Arrange
+			const f = fixture(t, { visibleAfter: Infinity, pushError });
 
-test("logout errors still remove temporary credentials after a successful push", async (t) => {
-	const f = fixture(t, { logoutFails: true });
-	await f.run();
-	assertOutputs(f.state);
-	assert(
-		f.state.warnings.some((message) => message.includes("logout unavailable")),
-	);
-	assertCleanup(f);
-});
+			// Act and assert
+			await assert.rejects(f.run, (error) => error.message.includes(pushError));
+			assert.equal(f.state.pushes.length, 1);
+			assert.deepEqual(f.state.delays, []);
+			assert.deepEqual(f.state.outputs, {});
+			assertCleanup(f);
+		});
+	}
 
-test("a changed prepared archive fails before registry login", async (t) => {
-	const f = fixture(t);
-	fs.appendFileSync(f.archive, "tampered");
-	await assert.rejects(f.run, /checksum mismatch/);
-	assert.deepEqual(f.state.commands, []);
-	assert.deepEqual(f.state.outputs, {});
-});
+	it("a push without an immutable digest fails without publishing outputs", async (t) => {
+		// Arrange
+		const f = fixture(t, { output: `Pushed: ${image}\n` });
 
-for (const [name, overrides, message] of [
-	["missing archive", { archive: "" }, /archive.*checksum/],
-	["missing checksum", { expectedChecksum: "" }, /archive.*checksum/],
-	["missing file", { archive: "/missing/prepared-chart.tgz" }, /ENOENT/],
-	["registry URL", { registry: "https://registry.example.com" }, /hostname/],
-	["tagged namespace", { repository: "charts:latest" }, /namespace/],
-	["missing credentials", { password: "" }, /username and password/],
-]) {
-	test(`release rejects ${name} before registry access`, async (t) => {
+		// Act and assert
+		await assert.rejects(
+			f.run,
+			/did not return a chart reference and SHA-256 manifest digest/,
+		);
+		assert.equal(f.state.pushes.length, 1);
+		assert.deepEqual(f.state.outputs, {});
+		assertCleanup(f);
+	});
+
+	it("logout errors still remove temporary credentials after a successful push", async (t) => {
+		// Arrange
+		const f = fixture(t, { logoutFails: true });
+
+		// Act
+		await f.run();
+
+		// Assert
+		assertOutputs(f.state);
+		assert(
+			f.state.warnings.some((message) =>
+				message.includes("logout unavailable"),
+			),
+		);
+		assertCleanup(f);
+	});
+
+	it("a changed prepared archive fails before registry login", async (t) => {
+		// Arrange
 		const f = fixture(t);
-		await assert.rejects(f.run(overrides), message);
+		fs.appendFileSync(f.archive, "tampered");
+
+		// Act and assert
+		await assert.rejects(f.run, /checksum mismatch/);
 		assert.deepEqual(f.state.commands, []);
 		assert.deepEqual(f.state.outputs, {});
-		assert.deepEqual(fs.readdirSync(f.runnerTemp), ["prepared.tgz"]);
 	});
-}
 
-test("archive changes during retry cannot publish different bytes", async (t) => {
-	const f = fixture(t, { visibleAfter: 5000 });
-	await assert.rejects(
-		f.run({ sleep: async () => fs.appendFileSync(f.archive, "changed") }),
-		/checksum mismatch/,
-	);
-	assert.equal(f.state.pushes.length, 1);
-	assert.deepEqual(f.state.outputs, {});
-	assertCleanup(f);
-});
+	for (const [name, overrides, message] of [
+		["missing archive", { archive: "" }, /archive.*checksum/],
+		["missing checksum", { expectedChecksum: "" }, /archive.*checksum/],
+		["missing file", { archive: "/missing/prepared-chart.tgz" }, /ENOENT/],
+		["registry URL", { registry: "https://registry.example.com" }, /hostname/],
+		["tagged namespace", { repository: "charts:latest" }, /namespace/],
+		["missing credentials", { password: "" }, /username and password/],
+	]) {
+		it(`release rejects ${name} before registry access`, async (t) => {
+			// Arrange
+			const f = fixture(t);
 
-test("a reference outside the requested namespace fails without outputs", async (t) => {
-	const f = fixture(t, {
-		output: `Pushed: registry.example.com/unrelated/application:1.2.3\nDigest: ${digest}\n`,
-	});
-	await assert.rejects(f.run(), /unexpected publication reference/);
-	assert.deepEqual(f.state.outputs, {});
-	assertCleanup(f);
-});
+			// Act and assert
+			await assert.rejects(f.run(overrides), message);
+			assert.deepEqual(f.state.commands, []);
+			assert.deepEqual(f.state.outputs, {});
+			assert.deepEqual(fs.readdirSync(f.runnerTemp), ["prepared.tgz"]);
+		});
+	}
 
-for (const [env, message] of [
-	[{ INPUT_SIGN: "maybe" }, /sign.*true.*false/],
-	[{ INPUT_SIGN: "true" }, /id-token: write/],
-]) {
-	test(`signing configuration rejects ${env.INPUT_SIGN} without credentials`, async () => {
-		const validate = new AsyncFunction(
-			"process",
-			action.runs.steps[0].with.script,
+	it("archive changes during retry cannot publish different bytes", async (t) => {
+		// Arrange
+		const f = fixture(t, { visibleAfter: 5000 });
+
+		// Act and assert
+		await assert.rejects(
+			f.run({ sleep: async () => fs.appendFileSync(f.archive, "changed") }),
+			/checksum mismatch/,
 		);
-		await assert.rejects(validate({ env }), message);
+		assert.equal(f.state.pushes.length, 1);
+		assert.deepEqual(f.state.outputs, {});
+		assertCleanup(f);
 	});
-}
+
+	it("a reference outside the requested namespace fails without outputs", async (t) => {
+		// Arrange
+		const f = fixture(t, {
+			output: `Pushed: registry.example.com/unrelated/application:1.2.3\nDigest: ${digest}\n`,
+		});
+
+		// Act and assert
+		await assert.rejects(f.run(), /unexpected publication reference/);
+		assert.deepEqual(f.state.outputs, {});
+		assertCleanup(f);
+	});
+
+	for (const [env, message] of [
+		[{ INPUT_SIGN: "maybe" }, /sign.*true.*false/],
+		[{ INPUT_SIGN: "true" }, /id-token: write/],
+	]) {
+		it(`signing configuration rejects ${env.INPUT_SIGN} without credentials`, async () => {
+			// Arrange
+			const validate = new AsyncFunction(
+				"process",
+				action.runs.steps[0].with.script,
+			);
+
+			// Act and assert
+			await assert.rejects(validate({ env }), message);
+		});
+	}
+});

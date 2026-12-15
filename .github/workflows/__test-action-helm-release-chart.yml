@@ -39,11 +39,12 @@ jobs:
                 ]
             sign: true
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Arrange isolated chart version
+      - name: Arrange - Prepare isolated chart version
         id: arrange
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
@@ -53,7 +54,7 @@ jobs:
             // Different chart contents prevent an unsigned scenario from sharing a signed digest.
             core.setOutput('tag', `0.1.0-ci.${context.runId}.${process.env.GITHUB_RUN_ATTEMPT}.${process.env.SIGN}`);
 
-      - name: Prepare release fixture
+      - name: Arrange - Prepare release fixture
         id: prepare
         uses: $/actions/helm/prepare-chart
         with:
@@ -64,7 +65,7 @@ jobs:
           helm-repositories: |
             valkey https://valkey.io/valkey-helm/
 
-      - name: Arrange artifact input for the unsigned checksum rejection
+      - name: Arrange - Prepare artifact input for the unsigned checksum rejection
         id: artifact-name
         if: ${{ !matrix.sign }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -74,7 +75,7 @@ jobs:
           script: |
             core.setOutput('name', require('node:path').basename(process.env.ARCHIVE));
 
-      - name: Upload checksum rejection fixture
+      - name: Arrange - Upload checksum rejection fixture
         id: artifact
         if: ${{ !matrix.sign }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -95,7 +96,7 @@ jobs:
           checksum: "0000000000000000000000000000000000000000000000000000000000000000"
           sign: false
 
-      - name: Assert failed publication cleans downloaded files
+      - name: Assert - Failed publication cleans downloaded files
         if: ${{ !matrix.sign }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -108,7 +109,8 @@ jobs:
           CHART_PATH: tests/charts/${{ matrix.chart.name }}
         run: rm -rf -- "$CHART_PATH"
 
-      - id: release-chart
+      - name: Act - Publish the prepared chart
+        id: release-chart
         uses: $/actions/helm/release-chart
         with:
           archive: ${{ steps.prepare.outputs.archive }}
@@ -121,7 +123,7 @@ jobs:
               || format('{0}/charts/{1}-test', github.repository, matrix.chart.name) }}
           sign: ${{ matrix.sign }}
 
-      - name: Check release chart output
+      - name: Assert - Check release chart output
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           MISMATCH_OUTCOME: ${{ steps.mismatch.outcome }}
@@ -145,7 +147,7 @@ jobs:
             assert.match(process.env.RELEASED_DIGEST, /^sha256:[a-f0-9]{64}$/);
             assert.equal(process.env.RELEASED_IMAGE_DIGEST, `${image}@${process.env.RELEASED_DIGEST}`);
 
-      - name: Pull chart by immutable digest
+      - name: Assert - Pull chart by immutable digest
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           GH_TOKEN: ${{ github.token }}
@@ -158,7 +160,7 @@ jobs:
             });
             await exec.exec('helm', ['pull', `oci://${process.env.RELEASED_IMAGE_DIGEST}`]);
 
-      - name: Authenticate Cosign for unsigned scenario verification
+      - name: Arrange - Authenticate Cosign for unsigned scenario verification
         if: ${{ !matrix.sign }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -166,7 +168,7 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ github.token }}
 
-      - name: Verify chart signature
+      - name: Assert - Verify chart signature
         id: verify-signature
         continue-on-error: ${{ !matrix.sign }}
         uses: $/actions/docker/verify-images
@@ -174,7 +176,7 @@ jobs:
           images: ${{ steps.release-chart.outputs.image-digest }}
           certificate-identity: https://github.com/${{ github.repository }}/.github/workflows/__test-action-helm-release-chart.yml@${{ github.ref }}
 
-      - name: Assert signature verification result
+      - name: Assert - Signature verification result
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SIGN: ${{ matrix.sign }}
@@ -200,7 +202,7 @@ jobs:
             assert.notEqual(result.exitCode, 0);
             assert.match(`${result.stderr}\n${result.stdout}`, /no signatures found|no valid bundles (?:found|exist)/i);
 
-      - name: Clean prepared fixture
+      - name: Cleanup - Clean prepared fixture
         if: ${{ always() && steps.prepare.outputs.archive != '' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:

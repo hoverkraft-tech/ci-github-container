@@ -5,7 +5,7 @@ import { TextlintKernel } from "@textlint/kernel";
 import { globSync } from "glob";
 import { main as markdownlint } from "markdownlint-cli2";
 import { format, getFileInfo, resolveConfig } from "prettier";
-import { TextlintConfiguration } from "./textlint-configuration.js";
+import { TextlintConfiguration } from "./TextlintConfiguration.js";
 
 const textlintConfiguration = new TextlintConfiguration();
 

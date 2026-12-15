@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ImagePromotion } from "../src/promotion.js";
+import { ImagePromotion } from "../src/ImagePromotion.js";
 import { context, digest, raw } from "./fixtures.js";
 
 export function createPromotion(overrides = {}) {

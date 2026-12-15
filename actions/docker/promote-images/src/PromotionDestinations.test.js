@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { candidate, digest, extraDestination } from "../test/fixtures.js";
-import { PromotionDestinations } from "./destinations.js";
+import { PromotionDestinations } from "./PromotionDestinations.js";
 
 describe("PromotionDestinations", () => {
 	it("requires a named target when multiple images were validated", () => {

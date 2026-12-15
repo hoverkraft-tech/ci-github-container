@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { describe, it } from "node:test";
 import { createSync } from "tar";
 import { lintChart } from "./index.js";
 
@@ -46,223 +46,250 @@ function fixture(t) {
 	};
 }
 
-test("lints one unchanged archive with retained policies and ordered validation overlays", async (t) => {
-	const f = fixture(t);
-	const config = {
-		"validate-maintainers": false,
-		"lint-conf": "lintconf.yaml",
-		"additional-commands": ["custom-check {{ .Path }}"],
-		"helm-lint-extra-args": "--strict",
-	};
-	fs.writeFileSync(
-		path.join(f.workingDirectory, "ct.yaml"),
-		JSON.stringify(config),
-	);
-	fs.writeFileSync(
-		path.join(f.workingDirectory, "first values.yaml"),
-		"replicaCount: 2\n",
-	);
-	fs.writeFileSync(
-		path.join(f.workingDirectory, "last values.yaml"),
-		"replicaCount: 3\n",
-	);
-	const before = fs.readdirSync(f.workingDirectory);
-	let calls = 0;
-	await lintChart({
-		...f,
-		valuesFiles: "first values.yaml\nlast values.yaml",
-		exec: {
-			async exec(program, args, { cwd, env }) {
-				calls++;
-				assert.equal(program, "ct");
-				assert(args.includes("--skip-helm-dependencies"));
-				assert(args.includes("--chart-repos="));
-				assert(args.includes("--all=false"));
-				assert(args.includes("--exclude-deprecated=false"));
-				assert.equal(env.CT_UPGRADE, "false");
-				assert(args.includes("--print-config=false"));
-				assert(args.includes("--debug=false"));
-				assert.deepEqual(
-					JSON.parse(
-						fs.readFileSync(args[args.indexOf("--config") + 1], "utf8"),
-					),
-					{ ...config, upgrade: false },
-				);
-				const chart = path.resolve(cwd, args[args.indexOf("--charts") + 1]);
-				assert.equal(
-					fs.readFileSync(path.join(chart, "values.yaml"), "utf8"),
-					"replicaCount: 1\n",
-				);
-				const extra =
-					args[args.indexOf("--helm-lint-extra-args") + 1].split(" ");
-				assert.equal(extra[0], "--strict");
-				assert.equal(extra[1], "--values");
-				assert.equal(extra[3], "--values");
-				assert.equal(
-					fs.readFileSync(path.resolve(cwd, extra[2]), "utf8"),
-					"replicaCount: 2\n",
-				);
-				assert.equal(
-					fs.readFileSync(path.resolve(cwd, extra[4]), "utf8"),
-					"replicaCount: 3\n",
-				);
-			},
-			async getExecOutput(program, args, options) {
-				assert.equal(program, "helm");
-				assert.equal(args[0], "template");
-				assert(!args.includes("--strict"));
-				assert(args.includes("--debug=false"));
-				assert.equal(options.silent, true);
-				const overlays = args.flatMap((arg, index) =>
-					arg === "--values" ? [args[index + 1]] : [],
-				);
-				assert.equal(overlays.length, 2);
-				assert.equal(
-					fs.readFileSync(path.resolve(options.cwd, overlays[1]), "utf8"),
-					"replicaCount: 3\n",
-				);
-				return {
-					exitCode: 0,
-					stdout: "rendered Secret must remain private",
-					stderr: "",
-				};
-			},
-		},
-	});
-	assert.equal(calls, 1);
-	assert.equal(hash(f.archive), f.expectedChecksum);
-	assert.deepEqual(fs.readdirSync(f.workingDirectory), before);
-});
-
-test("rejects missing or mismatched artifact identity before invoking tools", async (t) => {
-	const f = fixture(t);
-	for (const expectedChecksum of ["", "a".repeat(64)]) {
-		await assert.rejects(
-			lintChart({
-				...f,
-				expectedChecksum,
-				exec: { exec: () => assert.fail("must not invoke tools") },
-			}),
-			/checksum/i,
+describe("helm/lint-chart", () => {
+	it("lints one unchanged archive with retained policies and ordered validation overlays", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		const config = {
+			"validate-maintainers": false,
+			"lint-conf": "lintconf.yaml",
+			"additional-commands": ["custom-check {{ .Path }}"],
+			"helm-lint-extra-args": "--strict",
+		};
+		fs.writeFileSync(
+			path.join(f.workingDirectory, "ct.yaml"),
+			JSON.stringify(config),
 		);
-	}
-	assert.deepEqual(fs.readdirSync(f.workingDirectory), []);
-});
+		fs.writeFileSync(
+			path.join(f.workingDirectory, "first values.yaml"),
+			"replicaCount: 2\n",
+		);
+		fs.writeFileSync(
+			path.join(f.workingDirectory, "last values.yaml"),
+			"replicaCount: 3\n",
+		);
+		const before = fs.readdirSync(f.workingDirectory);
+		let calls = 0;
 
-test("rejects unsafe entries and ambiguous chart roots before extraction", async (t) => {
-	const f = fixture(t);
-	fs.symlinkSync(f.workingDirectory, path.join(f.chart, "link"));
-	const exec = { exec: () => assert.fail("must not invoke tools") };
-	await assert.rejects(
-		lintChart({ ...f, expectedChecksum: f.pack(), exec }),
-		/unsafe/,
-	);
-	fs.unlinkSync(path.join(f.chart, "link"));
-	fs.writeFileSync(path.join(f.directory, "unexpected.txt"), "caller-owned\n");
-	createSync(
-		{
-			file: f.archive,
-			cwd: f.chart,
-			gzip: true,
-			preservePaths: true,
-		},
-		["../unexpected.txt"],
-	);
-	await assert.rejects(
-		lintChart({ ...f, expectedChecksum: hash(f.archive), exec }),
-		/unsafe/,
-	);
-	await assert.rejects(
-		lintChart({
+		// Act
+		await lintChart({
 			...f,
-			expectedChecksum: f.pack(["source", "unexpected.txt"]),
-			exec,
-		}),
-		/one root chart/,
-	);
-	await assert.rejects(
-		lintChart({
-			...f,
-			expectedChecksum: f.pack(["source", "source/Chart.yaml"]),
-			exec,
-		}),
-		/duplicate/,
-	);
-	assert.deepEqual(fs.readdirSync(f.workingDirectory), []);
-	assert.equal(
-		fs.readFileSync(path.join(f.directory, "unexpected.txt"), "utf8"),
-		"caller-owned\n",
-	);
-});
-
-test("propagates lint failure and cleans only its temporary files", async (t) => {
-	const f = fixture(t);
-	fs.mkdirSync(path.join(f.workingDirectory, ".helm-lint-caller-owned"));
-	await assert.rejects(
-		lintChart({
-			...f,
+			valuesFiles: "first values.yaml\nlast values.yaml",
 			exec: {
-				async exec() {
-					throw new Error("invalid chart schema");
+				async exec(program, args, { cwd, env }) {
+					calls++;
+					assert.equal(program, "ct");
+					assert(args.includes("--skip-helm-dependencies"));
+					assert(args.includes("--chart-repos="));
+					assert(args.includes("--all=false"));
+					assert(args.includes("--exclude-deprecated=false"));
+					assert.equal(env.CT_UPGRADE, "false");
+					assert(args.includes("--print-config=false"));
+					assert(args.includes("--debug=false"));
+					assert.deepEqual(
+						JSON.parse(
+							fs.readFileSync(args[args.indexOf("--config") + 1], "utf8"),
+						),
+						{ ...config, upgrade: false },
+					);
+					const chart = path.resolve(cwd, args[args.indexOf("--charts") + 1]);
+					assert.equal(
+						fs.readFileSync(path.join(chart, "values.yaml"), "utf8"),
+						"replicaCount: 1\n",
+					);
+					const extra =
+						args[args.indexOf("--helm-lint-extra-args") + 1].split(" ");
+					assert.equal(extra[0], "--strict");
+					assert.equal(extra[1], "--values");
+					assert.equal(extra[3], "--values");
+					assert.equal(
+						fs.readFileSync(path.resolve(cwd, extra[2]), "utf8"),
+						"replicaCount: 2\n",
+					);
+					assert.equal(
+						fs.readFileSync(path.resolve(cwd, extra[4]), "utf8"),
+						"replicaCount: 3\n",
+					);
 				},
-			},
-		}),
-		/invalid chart schema/,
-	);
-	assert.deepEqual(fs.readdirSync(f.workingDirectory), [
-		".helm-lint-caller-owned",
-	]);
-	assert.equal(hash(f.archive), f.expectedChecksum);
-});
-
-test("render failures retain diagnostics without logging rendered Secrets", async (t) => {
-	const f = fixture(t);
-	await assert.rejects(
-		lintChart({
-			...f,
-			exec: {
-				async exec() {},
-				async getExecOutput(_program, _args, options) {
+				async getExecOutput(program, args, options) {
+					assert.equal(program, "helm");
+					assert.equal(args[0], "template");
+					assert(!args.includes("--strict"));
+					assert(args.includes("--debug=false"));
 					assert.equal(options.silent, true);
+					const overlays = args.flatMap((arg, index) =>
+						arg === "--values" ? [args[index + 1]] : [],
+					);
+					assert.equal(overlays.length, 2);
+					assert.equal(
+						fs.readFileSync(path.resolve(options.cwd, overlays[1]), "utf8"),
+						"replicaCount: 3\n",
+					);
 					return {
-						exitCode: 1,
-						stdout: "private-rendered-secret",
-						stderr: "required fixture value",
+						exitCode: 0,
+						stdout: "rendered Secret must remain private",
+						stderr: "",
 					};
 				},
 			},
-		}),
-		(error) => {
-			assert.match(error.message, /required fixture value/);
-			assert(!error.message.includes("private-rendered-secret"));
-			return true;
-		},
-	);
-	assert.deepEqual(fs.readdirSync(f.workingDirectory), []);
-});
+		});
 
-test("rejects successful custom commands that change the chart or original archive", async (t) => {
-	for (const target of ["extraction", "archive"]) {
+		// Assert
+		assert.equal(calls, 1);
+		assert.equal(hash(f.archive), f.expectedChecksum);
+		assert.deepEqual(fs.readdirSync(f.workingDirectory), before);
+	});
+
+	it("rejects missing or mismatched artifact identity before invoking tools", async (t) => {
+		// Arrange
 		const f = fixture(t);
+
+		// Act and assert
+		for (const expectedChecksum of ["", "a".repeat(64)]) {
+			await assert.rejects(
+				lintChart({
+					...f,
+					expectedChecksum,
+					exec: { exec: () => assert.fail("must not invoke tools") },
+				}),
+				/checksum/i,
+			);
+		}
+
+		// Assert
+		assert.deepEqual(fs.readdirSync(f.workingDirectory), []);
+	});
+
+	it("rejects unsafe entries and ambiguous chart roots before extraction", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		fs.symlinkSync(f.workingDirectory, path.join(f.chart, "link"));
+		const exec = { exec: () => assert.fail("must not invoke tools") };
+
+		// Act and assert
+		await assert.rejects(
+			lintChart({ ...f, expectedChecksum: f.pack(), exec }),
+			/unsafe/,
+		);
+		fs.unlinkSync(path.join(f.chart, "link"));
+		fs.writeFileSync(
+			path.join(f.directory, "unexpected.txt"),
+			"caller-owned\n",
+		);
+		createSync(
+			{
+				file: f.archive,
+				cwd: f.chart,
+				gzip: true,
+				preservePaths: true,
+			},
+			["../unexpected.txt"],
+		);
+		await assert.rejects(
+			lintChart({ ...f, expectedChecksum: hash(f.archive), exec }),
+			/unsafe/,
+		);
+		await assert.rejects(
+			lintChart({
+				...f,
+				expectedChecksum: f.pack(["source", "unexpected.txt"]),
+				exec,
+			}),
+			/one root chart/,
+		);
+		await assert.rejects(
+			lintChart({
+				...f,
+				expectedChecksum: f.pack(["source", "source/Chart.yaml"]),
+				exec,
+			}),
+			/duplicate/,
+		);
+		assert.deepEqual(fs.readdirSync(f.workingDirectory), []);
+		assert.equal(
+			fs.readFileSync(path.join(f.directory, "unexpected.txt"), "utf8"),
+			"caller-owned\n",
+		);
+	});
+
+	it("propagates lint failure and cleans only its temporary files", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		fs.mkdirSync(path.join(f.workingDirectory, ".helm-lint-caller-owned"));
+
+		// Act and assert
 		await assert.rejects(
 			lintChart({
 				...f,
 				exec: {
-					async exec(_program, args, { cwd }) {
-						const file =
-							target === "archive"
-								? f.archive
-								: path.join(
-										cwd,
-										args[args.indexOf("--charts") + 1],
-										"values.yaml",
-									);
-						fs.appendFileSync(file, "# changed\n");
+					async exec() {
+						throw new Error("invalid chart schema");
 					},
 				},
 			}),
-			/must not modify/,
+			/invalid chart schema/,
+		);
+		assert.deepEqual(fs.readdirSync(f.workingDirectory), [
+			".helm-lint-caller-owned",
+		]);
+		assert.equal(hash(f.archive), f.expectedChecksum);
+	});
+
+	it("render failures retain diagnostics without logging rendered Secrets", async (t) => {
+		// Arrange
+		const f = fixture(t);
+
+		// Act and assert
+		await assert.rejects(
+			lintChart({
+				...f,
+				exec: {
+					async exec() {},
+					async getExecOutput(_program, _args, options) {
+						assert.equal(options.silent, true);
+						return {
+							exitCode: 1,
+							stdout: "private-rendered-secret",
+							stderr: "required fixture value",
+						};
+					},
+				},
+			}),
+			(error) => {
+				assert.match(error.message, /required fixture value/);
+				assert(!error.message.includes("private-rendered-secret"));
+				return true;
+			},
 		);
 		assert.deepEqual(fs.readdirSync(f.workingDirectory), []);
-	}
+	});
+
+	it("rejects successful custom commands that change the chart or original archive", async (t) => {
+		for (const target of ["extraction", "archive"]) {
+			// Arrange
+			const f = fixture(t);
+
+			// Act and assert
+			await assert.rejects(
+				lintChart({
+					...f,
+					exec: {
+						async exec(_program, args, { cwd }) {
+							const file =
+								target === "archive"
+									? f.archive
+									: path.join(
+											cwd,
+											args[args.indexOf("--charts") + 1],
+											"values.yaml",
+										);
+							fs.appendFileSync(file, "# changed\n");
+						},
+					},
+				}),
+				/must not modify/,
+			);
+			assert.deepEqual(fs.readdirSync(f.workingDirectory), []);
+		}
+	});
 });

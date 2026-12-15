@@ -42,7 +42,8 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -128,7 +129,7 @@ jobs:
             assert.equal(createHash('sha256').update(fs.readFileSync(process.env.ARCHIVE)).digest('hex'), process.env.CHECKSUM);
             assert.deepEqual(fs.readdirSync(process.env.WORKING_DIRECTORY).sort(), ['ct.yaml', 'first values.yaml', 'last values.yaml']);
 
-      - name: Clean fixture and prepared archive
+      - name: Cleanup - Clean fixture and prepared archive
         if: always()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
@@ -171,7 +172,8 @@ jobs:
       contents: read
       packages: read
     steps:
-      - uses: $/actions/helm/setup
+      - name: Arrange - Set up Helm
+        uses: $/actions/helm/setup
 
       - name: Assert - Pull exact digest and compare archive bytes
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -208,7 +210,7 @@ jobs:
               fs.rmSync(directory, { recursive: true, force: true });
             }
 
-      - name: Authenticate for signature verification
+      - name: Arrange - Authenticate for signature verification
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
