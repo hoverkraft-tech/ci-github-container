@@ -22,11 +22,13 @@
 
 <!-- badges:end -->
 
+<!-- overview:start -->
+
 ## Overview
 
-This repository provides opinionated GitHub Actions and reusable workflows for
-building, testing, signing and publishing container images and Helm charts.
-Teams can promote tested images by digest without rebuilding them.
+Opinionated GitHub Actions and workflows for continuous integration in container (OCI) context
+
+<!-- overview:end -->
 
 ## Prerequisites
 
