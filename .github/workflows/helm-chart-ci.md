@@ -146,7 +146,7 @@ on:
 permissions: {}
 jobs:
   helm-chart-ci:
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/helm-chart-ci.yml@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/helm-chart-ci.yml@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
     permissions:
       contents: read
       packages: read

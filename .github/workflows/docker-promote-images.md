@@ -182,7 +182,7 @@ on:
 permissions: {}
 jobs:
   docker-promote-images:
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
     permissions:
       actions: read
       attestations: read

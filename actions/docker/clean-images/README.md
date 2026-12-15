@@ -46,7 +46,7 @@ permissions:
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/clean-images@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+- uses: hoverkraft-tech/ci-github-container/actions/docker/clean-images@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
   with:
     # Comma-separated list of packages to cleanup.
     # Example: "application-1,application-2"
@@ -110,7 +110,7 @@ jobs:
     permissions:
       packages: write
     steps:
-      - uses: hoverkraft-tech/ci-github-container/actions/docker/clean-images@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+      - uses: hoverkraft-tech/ci-github-container/actions/docker/clean-images@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
         with:
           package: my-app
           delete-tags: pr-${{ github.event.pull_request.number }}-*
@@ -132,7 +132,7 @@ jobs:
     permissions:
       packages: write
     steps:
-      - uses: hoverkraft-tech/ci-github-container/actions/docker/clean-images@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+      - uses: hoverkraft-tech/ci-github-container/actions/docker/clean-images@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
         with:
           package: my-app
           delete-untagged: true
