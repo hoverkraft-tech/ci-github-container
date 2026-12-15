@@ -15,10 +15,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: build
+      - name: Act - Build the local image
+        id: build
         uses: $/actions/docker/build-image
         with:
           push: "false"
@@ -28,7 +30,7 @@ jobs:
           target: base
           platform: linux/amd64
           image: local-test
-      - name: Verify the local image ID and absence of promotion metadata
+      - name: Assert - Verify the local image ID and absence of promotion metadata
         env:
           BUILT_IMAGE: ${{ steps.build.outputs.built-image }}
           IMAGE_ID: ${{ fromJSON(steps.build.outputs.built-image).image-id }}
@@ -193,7 +195,8 @@ jobs:
               `"annotations.org.opencontainers.image.version" output is not valid`
             );
 
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      - name: Arrange - Authenticate to the registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -279,7 +282,8 @@ jobs:
               }
             }
 
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      - name: Arrange - Authenticate to the registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -377,7 +381,8 @@ jobs:
               `"digest" output is not valid`
             );
 
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      - name: Arrange - Authenticate to the registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -456,7 +461,8 @@ jobs:
               `"digest" output is not valid`
             );
 
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      - name: Arrange - Authenticate to the registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}

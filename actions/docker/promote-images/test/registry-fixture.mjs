@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { ImagePromotion } from "../src/promotion.js";
+import { ImagePromotion } from "../src/ImagePromotion.js";
 
 export async function prepare(
 	exec,

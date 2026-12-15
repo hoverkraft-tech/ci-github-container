@@ -14,17 +14,19 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - id: get-image-name
+      - name: Act - Resolve the image name
+        id: get-image-name
         uses: $/actions/docker/get-image-name
         with:
           oci-registry: ghcr.io
           image: application-test
 
-      - name: Check get image name outputs
+      - name: Assert - Check get image name outputs
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           IMAGE_NAME_OUTPUT: ${{ steps.get-image-name.outputs.image-name }}
@@ -58,18 +60,20 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - id: get-image-name
+      - name: Act - Resolve the image name
+        id: get-image-name
         uses: $/actions/docker/get-image-name
         with:
           oci-registry: docker.io
           image: application-test
           repository: hoverkraft-tech/other-repository
 
-      - name: Check get image name output
+      - name: Assert - Check get image name output
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           IMAGE_NAME_OUTPUT: ${{ steps.get-image-name.outputs.image-name }}

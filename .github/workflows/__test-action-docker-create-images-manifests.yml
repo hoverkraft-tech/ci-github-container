@@ -14,11 +14,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Test manifest creation and inspection retries
+      - name: Assert - Manifest creation and inspection retries
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -118,7 +119,7 @@ jobs:
               assert.deepEqual(denied.outputs, {});
             }
 
-      - name: Test publication digests and mixed batches
+      - name: Assert - Publication digests and mixed batches
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -251,17 +252,20 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: $/actions/docker/setup
+      - name: Arrange - Set up Docker
+        uses: $/actions/docker/setup
         with:
           oci-registry: ghcr.io
           oci-registry-username: ${{ github.repository_owner }}
           oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
 
-      - id: create-images-manifests-input
+      - name: Arrange - Build the manifest inputs
+        id: create-images-manifests-input
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           BUILT_IMAGES_OUTPUT: ${{ needs.build-original-tag.outputs.built-images }}
@@ -286,7 +290,8 @@ jobs:
 
             core.setOutput("built-images", JSON.stringify(cloneInput));
 
-      - id: clone-tag
+      - name: Act - Create the image manifest
+        id: clone-tag
         uses: $/actions/docker/create-images-manifests
         with:
           oci-registry: ghcr.io

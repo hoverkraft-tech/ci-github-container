@@ -14,11 +14,13 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      - name: Assert - Validate candidate image contracts
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const assert = require('node:assert/strict');
@@ -106,24 +108,27 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - id: normal
+      - name: Act - Generate standard image metadata
+        id: normal
         uses: $/actions/docker/get-image-metadata
         with:
           image: application-test
           tag: ${{ matrix.tag }}
 
-      - id: candidate
+      - name: Act - Generate candidate image metadata
+        id: candidate
         uses: $/actions/docker/get-image-metadata
         with:
           image: application-test
           tag: ${{ matrix.tag }}
           candidate: true
 
-      - name: Assert metadata and destinations
+      - name: Assert - Metadata and destinations
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           NORMAL: ${{ toJSON(steps.normal.outputs) }}
@@ -149,11 +154,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Act
+      - name: Act - Generate image metadata
         id: get-image-metadata
         uses: $/actions/docker/get-image-metadata
         with:
@@ -263,11 +269,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Act
+      - name: Act - Generate image metadata
         id: get-image-metadata
         uses: $/actions/docker/get-image-metadata
         with:

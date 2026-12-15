@@ -87,7 +87,7 @@ runs:
             context, runId: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT,
             repositoryId: process.env.GITHUB_REPOSITORY_ID,
           });
-          const { PromotionDestinations } = await import(pathToFileURL(`${process.env.ACTION_PATH}/src/destinations.js`));
+          const { PromotionDestinations } = await import(pathToFileURL(`${process.env.ACTION_PATH}/src/PromotionDestinations.js`));
           const destinations = new PromotionDestinations(images, process.env.COPY_TO);
           const authentication = destinations.authentication({
             registry: process.env.REGISTRY,
@@ -136,7 +136,7 @@ runs:
       with:
         script: |
           const { pathToFileURL } = require('node:url');
-          const { ImagePromotion } = await import(pathToFileURL(`${process.env.ACTION_PATH}/src/promotion.js`));
+          const { ImagePromotion } = await import(pathToFileURL(`${process.env.ACTION_PATH}/src/ImagePromotion.js`));
           const promotion = new ImagePromotion({
             github, context, core, exec,
             runId: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT,

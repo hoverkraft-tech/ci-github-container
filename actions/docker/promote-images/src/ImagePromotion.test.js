@@ -9,7 +9,7 @@ import {
 	raw,
 } from "../test/fixtures.js";
 import { createPromotion } from "../test/promotion-fixture.js";
-import { ImagePromotion } from "./promotion.js";
+import { ImagePromotion } from "./ImagePromotion.js";
 
 describe("ImagePromotion", () => {
 	for (const buildWorkflow of [

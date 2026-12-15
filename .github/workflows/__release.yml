@@ -43,12 +43,14 @@ jobs:
     name: Create and publish release
     needs: ci
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
     steps:
       # An app token lets the published tag trigger the documentation workflows.
-      - id: generate-token
+      - name: Create a token for publishing release tags
+        id: generate-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.CI_BOT_APP_CLIENT_ID }}
@@ -58,7 +60,7 @@ jobs:
 
       - name: Plan release
         id: plan-release
-        uses: hoverkraft-tech/ci-github-publish/actions/release/plan@9ab156fa0791c10ab8f27f50c28c69bdb664bdcc # 3.1.4
+        uses: hoverkraft-tech/ci-github-publish/actions/release/plan@0356683c97af2d1f155f77a9578ad92a3ae35316 # 3.1.5
         with:
           target-ref: ${{ github.sha }}
           force: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
@@ -66,7 +68,7 @@ jobs:
 
       - name: Create and publish release
         if: steps.plan-release.outputs.should-release == 'true' && steps.plan-release.outputs.tag != ''
-        uses: hoverkraft-tech/ci-github-publish/actions/release/create@9ab156fa0791c10ab8f27f50c28c69bdb664bdcc # 3.1.4
+        uses: hoverkraft-tech/ci-github-publish/actions/release/create@0356683c97af2d1f155f77a9578ad92a3ae35316 # 3.1.5
         with:
           tag: ${{ steps.plan-release.outputs.tag }}
           target-ref: ${{ github.sha }}

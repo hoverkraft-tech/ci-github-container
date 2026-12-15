@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { ImageVerification } from "../../verify-images/src/verification.js";
+import { ImageVerification } from "../../_internal/ImageVerification.mjs";
 import { promotionContract } from "./contract.js";
-import { PromotionDestinations } from "./destinations.js";
+import { PromotionDestinations } from "./PromotionDestinations.js";
 
 const journal = {
 	environment: "ci-image-promotion",
 	task: "ci-image-promotion",
 };
+
 class ImagePromotion {
 	constructor({
 		github,

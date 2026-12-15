@@ -16,8 +16,8 @@ This project contains **opinionated GitHub Actions and reusable workflows** to s
 - **[Actions](README.md#actions)** – Catalog of container-focused actions grouped by category
 - **[Reusable Workflows](README.md#reusable-workflows)** – Orchestration playbooks for common CI tasks
 - **[Contributing](README.md#contributing)** – Contribution guidelines, action structure patterns, and development standards
-- **[Development Workflow](README.md#development-workflow)** – Commands for linting, testing, and local development
-- **[CI Testing Strategy](README.md#ci-testing-strategy)** – How we test local actions with arrange-act-assert patterns across different trigger contexts
+- **[Development Workflow](docs/development/action-distributions.md)** – Commands for linting, testing, and local development
+- **[CI Testing Strategy](docs/development/action-distributions.md#ci-testing-strategy)** – How we test local actions with arrange-act-assert patterns across different trigger contexts
 
 ## Agent-Specific Development Patterns
 

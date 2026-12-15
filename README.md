@@ -1,7 +1,8 @@
-<!-- markdownlint-disable-next-line first-line-heading -->
-<div align="center" width="100%">
+# Continuous Integration - GitHub - Container
 
-# <img src=".github/logo.svg" width="60px" align="center" alt="logo" /> Continuous Integration - GitHub - Container
+<div align="center">
+  <img src=".github/logo.svg" width="60" alt="CI GitHub Container logo" />
+</div>
 
 ![GitHub Verified Creator](https://img.shields.io/badge/GitHub-Verified%20Creator-4493F8?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiBmaWxsPSJyZ2IoNjgsIDE0NywgMjQ4KSI+CiAgPHBhdGggZD0ibTkuNTg1LjUyLjkyOS42OGMuMTUzLjExMi4zMzEuMTg2LjUxOC4yMTVsMS4xMzguMTc1YTIuNjc4IDIuNjc4IDAgMCAxIDIuMjQgMi4yNGwuMTc0IDEuMTM5Yy4wMjkuMTg3LjEwMy4zNjUuMjE1LjUxOGwuNjguOTI4YTIuNjc3IDIuNjc3IDAgMCAxIDAgMy4xN2wtLjY4LjkyOGExLjE3NCAxLjE3NCAwIDAgMC0uMjE1LjUxOGwtLjE3NSAxLjEzOGEyLjY3OCAyLjY3OCAwIDAgMS0yLjI0MSAyLjI0MWwtMS4xMzguMTc1YTEuMTcgMS4xNyAwIDAgMC0uNTE4LjIxNWwtLjkyOC42OGEyLjY3NyAyLjY3NyAwIDAgMS0zLjE3IDBsLS45MjgtLjY4YTEuMTc0IDEuMTc0IDAgMCAwLS41MTgtLjIxNUwzLjgzIDE0LjQxYTIuNjc4IDIuNjc4IDAgMCAxLTIuMjQtMi4yNGwtLjE3NS0xLjEzOGExLjE3IDEuMTcgMCAwIDAtLjIxNS0uNTE4bC0uNjgtLjkyOGEyLjY3NyAyLjY3NyAwIDAgMSAwLTMuMTdsLjY4LS45MjhjLjExMi0uMTUzLjE4Ni0uMzMxLjIxNS0uNTE4bC4xNzUtMS4xNGEyLjY3OCAyLjY3OCAwIDAgMSAyLjI0LTIuMjRsMS4xMzktLjE3NWMuMTg3LS4wMjkuMzY1LS4xMDMuNTE4LS4yMTVsLjkyOC0uNjhhMi42NzcgMi42NzcgMCAwIDEgMy4xNyAwWk03LjMwMyAxLjcyOGwtLjkyNy42OGEyLjY3IDIuNjcgMCAwIDEtMS4xOC40ODlsLTEuMTM3LjE3NGExLjE3OSAxLjE3OSAwIDAgMC0uOTg3Ljk4N2wtLjE3NCAxLjEzNmEyLjY3NyAyLjY3NyAwIDAgMS0uNDg5IDEuMThsLS42OC45MjhhMS4xOCAxLjE4IDAgMCAwIDAgMS4zOTRsLjY4LjkyN2MuMjU2LjM0OC40MjQuNzUzLjQ4OSAxLjE4bC4xNzQgMS4xMzdjLjA3OC41MDkuNDc4LjkwOS45ODcuOTg3bDEuMTM2LjE3NGEyLjY3IDIuNjcgMCAwIDEgMS4xOC40ODlsLjkyOC42OGMuNDE0LjMwNS45NzkuMzA1IDEuMzk0IDBsLjkyNy0uNjhhMi42NyAyLjY3IDAgMCAxIDEuMTgtLjQ4OWwxLjEzNy0uMTc0YTEuMTggMS4xOCAwIDAgMCAuOTg3LS45ODdsLjE3NC0xLjEzNmEyLjY3IDIuNjcgMCAwIDEgLjQ4OS0xLjE4bC42OC0uOTI4YTEuMTc2IDEuMTc2IDAgMCAwIDAtMS4zOTRsLS42OC0uOTI3YTIuNjg2IDIuNjg2IDAgMCAxLS40ODktMS4xOGwtLjE3NC0xLjEzN2ExLjE3OSAxLjE3OSAwIDAgMC0uOTg3LS45ODdsLTEuMTM2LS4xNzRhMi42NzcgMi42NzcgMCAwIDEtMS4xOC0uNDg5bC0uOTI4LS42OGExLjE3NiAxLjE3NiAwIDAgMC0xLjM5NCAwWk0xMS4yOCA2Ljc4bC0zLjc1IDMuNzVhLjc1Ljc1IDAgMCAxLTEuMDYgMEw0LjcyIDguNzhhLjc1MS43NTEgMCAwIDEgLjAxOC0xLjA0Mi43NTEuNzUxIDAgMCAxIDEuMDQyLS4wMThMNyA4Ljk0bDMuMjItMy4yMmEuNzUxLjc1MSAwIDAgMSAxLjA0Mi4wMTguNzUxLjc1MSAwIDAgMSAuMDE4IDEuMDQyWiI+PC9wYXRoPgo8L3N2Zz4K)
 [![Continuous Integration](https://github.com/hoverkraft-tech/ci-github-container/actions/workflows/__main-ci.yml/badge.svg)](https://github.com/hoverkraft-tech/ci-github-container/actions/workflows/__main-ci.yml)
@@ -9,190 +10,67 @@
 [![License](https://img.shields.io/badge/License-MIT-blue)](#license)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-</div>
-
----
-
 ## Overview
 
-Opinionated GitHub Actions and reusable workflows to build, test, sign, and distribute container images and Helm charts. The goal is to offer a consistent supply-chain friendly pipeline for OCI assets managed within GitHub Actions.
+[Build Docker images](.github/workflows/docker-build-images.md),
+[test them](actions/docker/test-image/README.md) and
+[promote the tested digests](.github/workflows/docker-promote-images.md).
+For Kubernetes projects, start with [Helm chart CI](.github/workflows/helm-chart-ci.md).
+
+## Prerequisites
+
+Use GitHub.com and a runner that supports same-repository `$/` references.
+Pin external actions and workflows to a reviewed commit SHA.
+
+Use a Linux runner with Docker for image builds and tests. Supply registry
+credentials for publication and cluster access for Helm installation tests.
 
 ## Actions
 
 ### Docker
 
-_Actions that operate on OCI images across their build, metadata, and lifecycle management phases._
-
-#### - [Attest image](actions/docker/attest-image/README.md)
-
-#### - [Build image](actions/docker/build-image/README.md)
-
-#### - [Clean images](actions/docker/clean-images/README.md)
-
-#### - [Create images manifests](actions/docker/create-images-manifests/README.md)
-
-#### - [Get image metadata](actions/docker/get-image-metadata/README.md)
-
-#### - [Get image name](actions/docker/get-image-name/README.md)
-
-#### - [Promote images](actions/docker/promote-images/README.md)
-
-#### - [Prune pull requests image tags](actions/docker/prune-pull-requests-image-tags/README.md)
-
-#### - [Setup](actions/docker/setup/README.md)
-
-#### - [Sign images](actions/docker/sign-images/README.md)
-
-#### - [Test image](actions/docker/test-image/README.md)
-
-#### - [Verify images](actions/docker/verify-images/README.md)
+- [Attest image](actions/docker/attest-image/README.md)
+- [Build image](actions/docker/build-image/README.md)
+- [Clean images](actions/docker/clean-images/README.md)
+- [Create image manifests](actions/docker/create-images-manifests/README.md)
+- [Get image metadata](actions/docker/get-image-metadata/README.md)
+- [Get image name](actions/docker/get-image-name/README.md)
+- [Promote images](actions/docker/promote-images/README.md)
+- [Prune pull request image tags](actions/docker/prune-pull-requests-image-tags/README.md)
+- [Set up Docker](actions/docker/setup/README.md)
+- [Sign images](actions/docker/sign-images/README.md)
+- [Test image](actions/docker/test-image/README.md)
+- [Verify images](actions/docker/verify-images/README.md)
 
 ### Helm
 
-_Actions dedicated to packaging, validating, signing, and publishing Helm charts for Kubernetes deployments._
+- [Generate chart documentation](actions/helm/generate-docs/README.md)
+- [Parse chart URI](actions/helm/parse-chart-uri/README.md)
+- [Set up Helm](actions/helm/setup/README.md)
+- [Sign chart](actions/helm/sign-chart/README.md)
+- [Update chart values](actions/helm/update-chart-values/README.md)
+- [Prepare chart](actions/helm/prepare-chart/README.md)
+- [Lint chart](actions/helm/lint-chart/README.md)
+- [Prepare a chart release](actions/helm/prepare-release/README.md)
+- [Release chart](actions/helm/release-chart/README.md)
+- [Test chart](actions/helm/test-chart/README.md)
 
-#### - [Generate chart documentation](actions/helm/generate-docs/README.md)
+## Reusable workflows
 
-#### - [Parse chart URI](actions/helm/parse-chart-uri/README.md)
+- [Docker build images](.github/workflows/docker-build-images.md)
+- [Docker promote images](.github/workflows/docker-promote-images.md)
+- [Helm chart CI](.github/workflows/helm-chart-ci.md)
+- [Prepare a chart release](.github/workflows/prepare-chart-release.md)
+- [Helm chart release](.github/workflows/helm-chart-release.md)
+- [Prune pull request image tags](.github/workflows/prune-pull-requests-images-tags.md)
 
-#### - [Setup](actions/helm/setup/README.md)
-
-#### - [Sign chart](actions/helm/sign-chart/README.md)
-
-#### - [Update chart values](actions/helm/update-chart-values/README.md)
-
-#### - [Prepare chart](actions/helm/prepare-chart/README.md)
-
-#### - [Lint chart](actions/helm/lint-chart/README.md)
-
-#### - [Release chart](actions/helm/release-chart/README.md)
-
-#### - [Test chart](actions/helm/test-chart/README.md)
-
-## Reusable Workflows
-
-_Orchestrated workflows you can plug directly into repositories to automate container-focused CI routines._
-
-### - [Docker build images](.github/workflows/docker-build-images.md)
-
-### - [Docker promote images](.github/workflows/docker-promote-images.md)
-
-### - [Helm chart CI](.github/workflows/helm-chart-ci.md)
-
-### - [Helm chart release](.github/workflows/helm-chart-release.md)
-
-### - [Prune pull requests images tags](.github/workflows/prune-pull-requests-images-tags.md)
-
-## Architecture Decisions
-
-- [ADR 0001 - Sign OCI Helm Charts With Keyless Cosign](docs/adr/0001-sign-oci-helm-charts-with-keyless-cosign.md)
+See the [documentation index](docs/README.md) for additional guides.
 
 ## Contributing
 
-Contributions are welcome! Please review the [contributing guidelines](CONTRIBUTING.md) before opening a PR.
-
-### Action Structure Pattern
-
-All actions follow a consistent layout:
-
-```text
-actions/{category}/{action-name}/
-├── action.yml          # Action definition with inputs/outputs
-├── README.md           # Usage documentation and examples
-└── index.js / scripts  # Optional Node.js helpers (when required)
-```
-
-### Development Standards
-
-#### Action Definition Standards
-
-1. **Consistent branding**: Use `author: hoverkraft` with `color: blue` and a meaningful `icon`.
-2. **Pinned dependencies**: Reference third-party actions via exact SHAs to guarantee reproducibility.
-3. **Input validation**: Validate critical inputs early within composite steps or supporting scripts.
-4. **Idempotent steps**: Ensure actions can run multiple times without leaving residual state in the workspace.
-5. **Multi-platform support**: Test actions in both `ubuntu-latest` and `windows-latest` runners when applicable.
-6. **Cross-platform compatibility**: Uses `actions/github-script` steps for cross-platform compatibility. Avoid `run` steps.
-7. **Logging**: Use structured logs with clear prefixes (`[build-image]`, `[helm-test-chart]`, …) to simplify debugging.
-8. **Security**: Avoid shell interpolation with untrusted inputs; prefer parameterized commands or `set -euo pipefail` wrappers.
-
-#### File Conventions
-
-- **Dockerfile**: Provides the Super Linter environment with UID/GID passthrough for local dev parity.
-- **Tests**: Located in `tests/` with fixtures for container builds and chart-testing scenarios.
-- **Workflows**: Reusable definitions live in `.github/workflows/`; internal/private workflows are prefixed with `__`.
-
-#### JavaScript Development Patterns
-
-- Encapsulate reusable logic in modules under the action directory (for example, `actions/my-action/index.js`).
-- Prefer async/await with explicit error handling when interacting with the GitHub API or filesystem.
-- Centralize environment variable parsing and validation to keep composite YAML lean.
-
-#### Container Delivery Patterns
-
-- Prefer multi-architecture builds via `docker buildx build` with explicit `--platform` lists.
-- Surface provenance metadata through outputs (`image-name`, `digest`, etc.) to unblock downstream jobs.
-- Keep secrets and registry credentials in GitHub environments or organization secrets—never hardcode them.
-
-#### Helm Testing Patterns
-
-- Use the chart fixtures under `tests/charts/` to exercise Helm-focused actions.
-- Maintain `Chart.lock` files alongside `Chart.yaml` to document dependency revisions.
-- Commit `ci/empty-values.yaml` templates for creating scenario-specific overrides.
-
-### Development Workflow
-
-#### Dependency Updates
-
-See the [dependency update guide](docs/development/dependency-updates.md) for automation and validation.
-
-#### Linting & Testing
-
-```bash
-make ci                   # Run all CI checks
-
-# Linting helpers
-make lint                 # Run the dockerized Super Linter
-make lint-fix             # Attempt auto-fixes for lint findings
-make setup                # Install locked action dependencies
-make test                 # Run action source tests
-make build                # Rebuild action distributions
-make deps-audit           # Inspect dependency advisories
-
-# Container & Helm validation helpers
-make test-build-application  # Build and push the sample test application image
-make test-ct-install         # Validate Helm charts via chart-testing
-```
-
-#### CI Testing Strategy
-
-The repository includes comprehensive end-to-end tests for all local GitHub Actions. These tests follow an **Arrange-Act-Assert** pattern:
-
-1. **Arrange**: Set up test fixtures and inputs (e.g., checkout code, prepare test context)
-2. **Act**: Execute the action being tested with specific inputs
-3. **Assert**: Validate outputs match expected values using `actions/github-script`
-
-Test workflows are located in `.github/workflows/__test-action-*.yml` and `.github/workflows/__test-workflow-*.yml`. They run on:
-
-- Push to `main` branch
-- Push to tags (e.g., `v1.0.0`)
-- Pull request events
-- Scheduled runs (weekly)
-
-**Tag-specific behavior**: When tests run on tag pushes, assertions dynamically adapt to expect the tag name (e.g., `v1.0.0`) instead of branch names. This ensures tests pass in all trigger contexts without hardcoding expected values.
-
-## Author
-
-🏢 **Hoverkraft <contact@hoverkraft.cloud>**
-
-- Site: [https://hoverkraft.cloud](https://hoverkraft.cloud)
-- GitHub: [@hoverkraft-tech](https://github.com/hoverkraft-tech)
+See the [contributing guidelines](CONTRIBUTING.md) and
+[development guide](docs/development/action-distributions.md).
 
 ## License
 
-This project is licensed under the MIT License.
-
-SPDX-License-Identifier: MIT
-
-Copyright © 2025 hoverkraft-tech
-
-For more details, see the [license](http://choosealicense.com/licenses/mit/).
+[MIT](LICENSE). Copyright [Hoverkraft](https://hoverkraft.cloud).

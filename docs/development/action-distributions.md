@@ -69,3 +69,19 @@ See the [shared distribution guide](https://github.com/hoverkraft-tech/ci-github
 for App setup, immutable author identities and recovery. New packages must reach
 the default branch before the writer can update them; ordinary distribution CI
 validates them in their introducing PR.
+
+## CI testing strategy
+
+Keep each action's implementation and tests together. Use a PascalCase file
+for each class and keep the entry point focused on inputs, outputs and errors.
+Group native Node.js cases with `describe` and `it`. Separate fixture setup,
+the operation and checks of its observable result. Use `t.after` for cleanup.
+
+Use `Arrange -`, `Act -` and `Assert -` step names in the dedicated action
+workflows. Verify observable outputs and expected failures. Run necessary
+`Cleanup -` steps even when assertions fail.
+
+Use the fixtures under `tests/charts/` and maintain `Chart.lock` alongside
+`Chart.yaml`. Run `make test-build-application` for the test image and
+`make test-ct-install` for chart installation. Account for tag pushes when
+checking metadata. Keep registry credentials in GitHub secrets.

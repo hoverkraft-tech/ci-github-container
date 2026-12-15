@@ -146415,13 +146415,13 @@ var init_terminology = __esm({
   }
 });
 
-// src/textlint-configuration.js
+// src/TextlintConfiguration.js
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createRequire as createRequire4 } from "node:module";
 import path18 from "node:path";
 var import_config_loader, import_kernel, import_resolver, import_textlint_filter_rule_comments, markdown, bundled, TextlintConfiguration;
-var init_textlint_configuration = __esm({
-  "src/textlint-configuration.js"() {
+var init_TextlintConfiguration = __esm({
+  "src/TextlintConfiguration.js"() {
     init_define_globalThis_HELM_DOCS_DEFAULT_TERMS();
     import_config_loader = __toESM(require_src11(), 1);
     import_kernel = __toESM(require_src8(), 1);
@@ -146482,23 +146482,23 @@ var init_textlint_configuration = __esm({
   }
 });
 
-// src/formatter.js
-var formatter_exports = {};
-__export(formatter_exports, {
+// src/DocumentationFormatter.js
+var DocumentationFormatter_exports = {};
+__export(DocumentationFormatter_exports, {
   DocumentationFormatter: () => DocumentationFormatter
 });
 import { existsSync } from "node:fs";
 import { readFile as readFile3, writeFile } from "node:fs/promises";
 import path19 from "node:path";
 var import_kernel2, textlintConfiguration, DocumentationFormatter;
-var init_formatter = __esm({
-  "src/formatter.js"() {
+var init_DocumentationFormatter = __esm({
+  "src/DocumentationFormatter.js"() {
     init_define_globalThis_HELM_DOCS_DEFAULT_TERMS();
     import_kernel2 = __toESM(require_src8(), 1);
     init_index_min();
     init_markdownlint_cli2();
     init_prettier();
-    init_textlint_configuration();
+    init_TextlintConfiguration();
     textlintConfiguration = new TextlintConfiguration();
     DocumentationFormatter = class {
       constructor({
@@ -146619,7 +146619,7 @@ var init_formatter = __esm({
 // src/index.js
 init_define_globalThis_HELM_DOCS_DEFAULT_TERMS();
 
-// src/change-detection.js
+// src/DocumentationChanges.js
 init_define_globalThis_HELM_DOCS_DEFAULT_TERMS();
 import { execFile } from "node:child_process";
 import path from "node:path";
@@ -146721,7 +146721,7 @@ var DocumentationChanges = class {
 
 // src/index.js
 async function formatDocumentation(options7) {
-  const { DocumentationFormatter: DocumentationFormatter2 } = await Promise.resolve().then(() => (init_formatter(), formatter_exports));
+  const { DocumentationFormatter: DocumentationFormatter2 } = await Promise.resolve().then(() => (init_DocumentationFormatter(), DocumentationFormatter_exports));
   await new DocumentationFormatter2(options7).format();
 }
 export {

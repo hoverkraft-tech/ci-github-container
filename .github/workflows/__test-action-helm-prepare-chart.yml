@@ -15,11 +15,13 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: hoverkraft-tech/ci-github-nodejs/actions/setup-node@3dd979fbf23d337919b7ff1d97148ecb54d94cae # 5.0.0
+      - name: Arrange - Set up Node.js
+        uses: hoverkraft-tech/ci-github-nodejs/actions/setup-node@3dd979fbf23d337919b7ff1d97148ecb54d94cae # 5.0.0
         with:
           working-directory: actions/helm/prepare-chart
 
@@ -198,7 +200,7 @@ jobs:
             assert.equal(new Set(Object.values(archives).map(result => result.archive)).size, 3);
             assert.equal(new Set(Object.values(archives).map(result => result.checksum)).size, 3);
 
-      - name: Clean fixtures and prepared archives
+      - name: Cleanup - Clean fixtures and prepared archives
         if: ${{ always() }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:

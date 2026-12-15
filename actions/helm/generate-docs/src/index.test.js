@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { describe, it } from "node:test";
 import { formatDocumentation } from "./index.js";
 
 function fixture(t) {
@@ -48,143 +48,189 @@ function fixture(t) {
 	};
 }
 
-test("formats default Markdown, nested docs, embedded JSON and supplied YAML without package installation", async (t) => {
-	const f = fixture(t);
-	f.write("child/README.md", '# Child\n\n```json\n{"count":1}\n```\n');
-	f.options.valuesFile = f.write("values.yaml", "replicas:   2\n");
-	await formatDocumentation(f.options);
-	assert.match(f.read("README.md"), /JavaScript/);
-	assert.match(f.read("child/README.md"), /"count": 1/);
-	assert.equal(f.read("values.yaml"), "replicas: 2\n");
-	assert.deepEqual(f.errors, []);
-	assert.equal(
-		fs.existsSync(path.join(f.options.workingDirectory, "node_modules")),
-		false,
-	);
-});
+describe("helm/generate-docs", () => {
+	it("formats default Markdown, nested docs, embedded JSON and supplied YAML without package installation", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		f.write("child/README.md", '# Child\n\n```json\n{"count":1}\n```\n');
+		f.options.valuesFile = f.write("values.yaml", "replicas:   2\n");
 
-test("retains terminology options, relative dictionaries and inline comment filters", async (t) => {
-	const f = fixture(t);
-	f.write("terms.jsonc", '// Caller dictionary\n["Acme"]');
-	f.write(".textlintrc", {
-		rules: {
-			"textlint-rule-terminology": {
-				defaultTerms: false,
-				terms: "./terms.jsonc",
-			},
-		},
-		filters: { "textlint-filter-rule-comments": true },
-		plugins: ["@textlint/markdown"],
+		// Act
+		await formatDocumentation(f.options);
+
+		// Assert
+		assert.match(f.read("README.md"), /JavaScript/);
+		assert.match(f.read("child/README.md"), /"count": 1/);
+		assert.equal(f.read("values.yaml"), "replicas: 2\n");
+		assert.deepEqual(f.errors, []);
+		assert.equal(
+			fs.existsSync(path.join(f.options.workingDirectory, "node_modules")),
+			false,
+		);
 	});
-	f.write(
-		"README.md",
-		"# Chart\n\nUse acme and javascript.\n\n<!-- textlint-disable -->\nUse acme here.\n<!-- textlint-enable -->\n",
-	);
-	await formatDocumentation(f.options);
-	assert.match(f.read("README.md"), /Use Acme and javascript/);
-	assert.match(f.read("README.md"), /Use acme here/);
-});
 
-test("honors disabled rules, ignore files and per-file Prettier configuration", async (t) => {
-	const f = fixture(t);
-	f.write(".textlintrc", { rules: { terminology: false } });
-	f.write(".prettierignore", "ignored.md\n");
-	f.write(".textlintignore", "ignored.md\n");
-	f.write(".markdownlint-cli2.jsonc", { ignores: ["ignored.md"] });
-	f.write("ignored.md", "#ignored\n");
-	f.write("node_modules/caller-package/README.md", "Use javascript.\n");
-	f.write(".git/README.md", "Use javascript.\n");
-	f.write(".prettierrc.json", { tabWidth: 4 });
-	f.options.valuesFile = f.write("values.yaml", "parent:\n  child:  1\n");
-	await formatDocumentation(f.options);
-	assert.match(f.read("README.md"), /javascript/);
-	assert.equal(f.read("ignored.md"), "#ignored\n");
-	assert.equal(
-		f.read("node_modules/caller-package/README.md"),
-		"Use javascript.\n",
-	);
-	assert.equal(f.read(".git/README.md"), "Use javascript.\n");
-	assert.equal(f.read("values.yaml"), "parent:\n    child: 1\n");
-});
+	it("retains terminology options, relative dictionaries and inline comment filters", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		f.write("terms.jsonc", '// Caller dictionary\n["Acme"]');
+		f.write(".textlintrc", {
+			rules: {
+				"textlint-rule-terminology": {
+					defaultTerms: false,
+					terms: "./terms.jsonc",
+				},
+			},
+			filters: { "textlint-filter-rule-comments": true },
+			plugins: ["@textlint/markdown"],
+		});
+		f.write(
+			"README.md",
+			"# Chart\n\nUse acme and javascript.\n\n<!-- textlint-disable -->\nUse acme here.\n<!-- textlint-enable -->\n",
+		);
 
-test("formats hidden Markdown files and skips directories with a Markdown suffix", async (t) => {
-	const f = fixture(t);
-	f.write(".hidden/guide.md", "# Guide\n\nUse javascript.\n");
-	f.write("assets.md/image.txt", "not Markdown");
-	await formatDocumentation(f.options);
-	assert.match(f.read(".hidden/guide.md"), /JavaScript/);
-	assert.equal(f.read("assets.md/image.txt"), "not Markdown");
-});
+		// Act
+		await formatDocumentation(f.options);
 
-test("loads caller-owned Textlint rules and preserves unfixable errors", async (t) => {
-	const f = fixture(t);
-	f.write(
-		"custom-rule.cjs",
-		`const report = context => ({
+		// Assert
+		assert.match(f.read("README.md"), /Use Acme and javascript/);
+		assert.match(f.read("README.md"), /Use acme here/);
+	});
+
+	it("honors disabled rules, ignore files and per-file Prettier configuration", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		f.write(".textlintrc", { rules: { terminology: false } });
+		f.write(".prettierignore", "ignored.md\n");
+		f.write(".textlintignore", "ignored.md\n");
+		f.write(".markdownlint-cli2.jsonc", { ignores: ["ignored.md"] });
+		f.write("ignored.md", "#ignored\n");
+		f.write("node_modules/caller-package/README.md", "Use javascript.\n");
+		f.write(".git/README.md", "Use javascript.\n");
+		f.write(".prettierrc.json", { tabWidth: 4 });
+		f.options.valuesFile = f.write("values.yaml", "parent:\n  child:  1\n");
+
+		// Act
+		await formatDocumentation(f.options);
+
+		// Assert
+		assert.match(f.read("README.md"), /javascript/);
+		assert.equal(f.read("ignored.md"), "#ignored\n");
+		assert.equal(
+			f.read("node_modules/caller-package/README.md"),
+			"Use javascript.\n",
+		);
+		assert.equal(f.read(".git/README.md"), "Use javascript.\n");
+		assert.equal(f.read("values.yaml"), "parent:\n    child: 1\n");
+	});
+
+	it("formats hidden Markdown files and skips directories with a Markdown suffix", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		f.write(".hidden/guide.md", "# Guide\n\nUse javascript.\n");
+		f.write("assets.md/image.txt", "not Markdown");
+
+		// Act
+		await formatDocumentation(f.options);
+
+		// Assert
+		assert.match(f.read(".hidden/guide.md"), /JavaScript/);
+		assert.equal(f.read("assets.md/image.txt"), "not Markdown");
+	});
+
+	it("loads caller-owned Textlint rules and preserves unfixable errors", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		f.write(
+			"custom-rule.cjs",
+			`const report = context => ({
 		[context.Syntax.Str](node) { context.report(node, new context.RuleError('custom caller policy')); }
 	}); module.exports = { linter: report, fixer: report };`,
-	);
-	f.write(".textlintrc", { rules: { "./custom-rule.cjs": true } });
-	await assert.rejects(formatDocumentation(f.options), /unfixable errors/);
-	assert.ok(
-		f.errors.some((message) => message.includes("custom caller policy")),
-	);
-});
+		);
+		f.write(".textlintrc", { rules: { "./custom-rule.cjs": true } });
 
-test("loads caller-owned Prettier plugins", async (t) => {
-	const f = fixture(t);
-	f.write(
-		"custom-prettier.cjs",
-		`module.exports = {
+		// Act and assert
+		await assert.rejects(formatDocumentation(f.options), /unfixable errors/);
+		assert.ok(
+			f.errors.some((message) => message.includes("custom caller policy")),
+		);
+	});
+
+	it("loads caller-owned Prettier plugins", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		f.write(
+			"custom-prettier.cjs",
+			`module.exports = {
 		parsers: { custom: { parse: text => ({ text }), astFormat: 'custom', locStart: () => 0, locEnd: node => node.text.length } },
 		printers: { custom: { print: () => 'custom formatting\\n' } }
 	};`,
-	);
-	f.write(
-		".prettierrc.cjs",
-		"module.exports = { plugins: ['./custom-prettier.cjs'], parser: 'custom' };\n",
-	);
-	await formatDocumentation(f.options);
-	assert.equal(f.read("README.md"), "custom formatting\n");
-});
+		);
+		f.write(
+			".prettierrc.cjs",
+			"module.exports = { plugins: ['./custom-prettier.cjs'], parser: 'custom' };\n",
+		);
 
-test("keeps unfixable Markdown style findings advisory", async (t) => {
-	const f = fixture(t);
-	f.write("README.md", "# Chart\n\n```\nexample\n```\n");
-	await formatDocumentation(f.options);
-	assert.ok(f.warnings.some((message) => message.includes("MD040")));
-});
+		// Act
+		await formatDocumentation(f.options);
 
-for (const [label, config] of [
-	["invalid config", "{broken"],
-	["missing rule", { rules: { "missing-caller-rule": true } }],
-]) {
-	test(`fails on ${label} before editing documentation`, async (t) => {
-		const f = fixture(t);
-		f.write(".textlintrc", config);
-		const before = f.read("README.md");
-		await assert.rejects(formatDocumentation(f.options));
-		assert.equal(f.read("README.md"), before);
+		// Assert
+		assert.equal(f.read("README.md"), "custom formatting\n");
 	});
-}
 
-test("fails for invalid values-file YAML", async (t) => {
-	const f = fixture(t);
-	f.options.valuesFile = f.write("values.yaml", "broken: [\n");
-	await assert.rejects(formatDocumentation(f.options));
-});
+	it("keeps unfixable Markdown style findings advisory", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		f.write("README.md", "# Chart\n\n```\nexample\n```\n");
 
-test("loads caller-owned Markdownlint configuration and custom rules", async (t) => {
-	const f = fixture(t);
-	f.write(
-		".markdownlint-cli2.cjs",
-		`module.exports = {
+		// Act
+		await formatDocumentation(f.options);
+
+		// Assert
+		assert.ok(f.warnings.some((message) => message.includes("MD040")));
+	});
+
+	for (const [label, config] of [
+		["invalid config", "{broken"],
+		["missing rule", { rules: { "missing-caller-rule": true } }],
+	]) {
+		it(`fails on ${label} before editing documentation`, async (t) => {
+			// Arrange
+			const f = fixture(t);
+			f.write(".textlintrc", config);
+			const before = f.read("README.md");
+
+			// Act and assert
+			await assert.rejects(formatDocumentation(f.options));
+			assert.equal(f.read("README.md"), before);
+		});
+	}
+
+	it("fails for invalid values-file YAML", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		f.options.valuesFile = f.write("values.yaml", "broken: [\n");
+
+		// Act and assert
+		await assert.rejects(formatDocumentation(f.options));
+	});
+
+	it("loads caller-owned Markdownlint configuration and custom rules", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		f.write(
+			".markdownlint-cli2.cjs",
+			`module.exports = {
         customRules: [{ names: ['custom-rule'], description: 'caller markdown policy', tags: ['test'],
             function: (params, onError) => onError({lineNumber: 1}) }]
     };`,
-	);
-	await formatDocumentation(f.options);
-	assert.ok(
-		f.warnings.some((message) => message.includes("caller markdown policy")),
-	);
+		);
+
+		// Act
+		await formatDocumentation(f.options);
+
+		// Assert
+		assert.ok(
+			f.warnings.some((message) => message.includes("caller markdown policy")),
+		);
+	});
 });

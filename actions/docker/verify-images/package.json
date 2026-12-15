@@ -4,7 +4,7 @@
 	"description": "Verify Docker image identities and promotion inputs",
 	"type": "module",
 	"scripts": {
-		"test": "node --test '--test-coverage-include=src/**' '--test-coverage-exclude=src/**/*.test.js'",
+		"test": "node --test '--test-coverage-include=../_internal/ImageVerification.mjs'",
 		"test:watch": "node --test --watch"
 	},
 	"author": "hoverkraft",
