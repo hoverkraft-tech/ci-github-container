@@ -46,7 +46,7 @@ permissions:
 ## Usage
 
 ````yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/create-images-manifests@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+- uses: hoverkraft-tech/ci-github-container/actions/docker/create-images-manifests@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
   with:
     # OCI registry configuration used to pull, push and cache images.
     # Accepts either a registry hostname string (default format) or a JSON object.
@@ -254,7 +254,7 @@ jobs:
             core.setOutput("built-images", JSON.stringify(cloneInput));
 
       - id: clone-tag
-        uses: hoverkraft-tech/ci-github-container/actions/docker/create-images-manifests@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+        uses: hoverkraft-tech/ci-github-container/actions/docker/create-images-manifests@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
         with:
           oci-registry: ghcr.io
           oci-registry-username: ${{ github.repository_owner }}

@@ -40,7 +40,7 @@ The caller owns successful archive cleanup. Failed packaging removes its output.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/helm/prepare-chart@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+- uses: hoverkraft-tech/ci-github-container/actions/helm/prepare-chart@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
   with:
     # Path to one root chart containing Chart.yaml, not a directory of charts.
     # This input is required.

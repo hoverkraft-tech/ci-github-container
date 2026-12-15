@@ -83,7 +83,7 @@ permissions:
 ## Usage
 
 ````yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/build-image@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+- uses: hoverkraft-tech/ci-github-container/actions/docker/build-image@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
   with:
     # Publish to the registry. When false, load the image locally for testing without publication.
     # Incompatible with candidate, multi-platform and registry cache modes.
