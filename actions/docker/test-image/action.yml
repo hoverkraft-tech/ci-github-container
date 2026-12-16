@@ -10,26 +10,27 @@ description: |
   `*.test.js` files or `goss.yaml`; missing or ambiguous suites fail. Select `engine`
   explicitly for mixed directories. A failed run never switches engines.
 
-  - [Node example](../../../tests/container-image/testcontainers-node/image.test.js):
+  - [Node example](https://github.com/hoverkraft-tech/ci-github-container/blob/main/tests/container-image/testcontainers-node/image.test.js):
     use `node:test` and `new GenericContainer(process.env.TESTED_IMAGE_REF)`.
     The released runner supplies Testcontainers and runs trusted suites as root with
     Docker access. `TESTED_IMAGE_REF` is the resolved local image ID;
     `TESTED_IMAGE_SOURCE` and `TESTED_IMAGE_PLATFORM` identify the original input and platform.
-  - [Goss image example](../../../tests/container-image/goss-image/goss.yaml): use
+  - [Goss image example](https://github.com/hoverkraft-tech/ci-github-container/blob/main/tests/container-image/goss-image/goss.yaml): use
     `goss.yaml` to check installed tools, files, permissions or application imports.
     Goss runs as the container's command and exits after the suite finishes.
     It preserves the image's user, environment and working directory, without starting
     the application or requiring its external services. Goss and the suite are mounted
     read-only. Command assertions require `sh` in the image.
-  - [Goss HTTP example](../../../tests/container-image/goss/goss.yaml): a native
-    `command` can call a [project-owned script](../../../tests/container-image/goss/check-http.sh)
+  - [Goss HTTP example](https://github.com/hoverkraft-tech/ci-github-container/blob/main/tests/container-image/goss/goss.yaml): a native
+    `command` can call a [project-owned script](https://github.com/hoverkraft-tech/ci-github-container/blob/main/tests/container-image/goss/check-http.sh)
     that starts the application, waits for readiness, checks responses and stops it.
     Keep these steps in the same script because Goss checks may run concurrently.
     Consumers can adapt their Goss suites without switching to Testcontainers.
     The suite owns application startup and cleanup; the action bounds execution and
     removes its container. A separate `goss_wait.yaml` is rejected instead of silently ignored.
 
-  Goss suites can include a [docker-args file](../../../tests/container-image/goss-image/docker-args)
+  Goss suites can include a
+  [docker-args file](https://github.com/hoverkraft-tech/ci-github-container/blob/main/tests/container-image/goss-image/docker-args)
   shared with local Docker execution. Put one complete option per line, without shell
   quoting or expansion; empty lines and lines starting with `#` are allowed. Supported
   options are `--read-only`, `--cap-drop=...`, `--security-opt=no-new-privileges` and
@@ -57,7 +58,8 @@ description: |
 
   Run the same suites locally from a checkout with Node.js 24+ and Docker. Set
   `IMAGE_DIGEST_REFERENCE` to the candidate's digest reference; tool versions come
-  from [tooling.json](tooling.json). The CLI prints and retains results for inspection:
+  from [tooling.json](https://github.com/hoverkraft-tech/ci-github-container/blob/main/actions/docker/test-image/tooling.json).
+  The CLI prints and retains results for inspection:
 
   ```sh
   node actions/docker/test-image/bin/test-image.mjs \
