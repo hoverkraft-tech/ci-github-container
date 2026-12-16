@@ -56,5 +56,5 @@ promotion cannot reuse candidates from an earlier attempt.
 
 If publication fails, inspect the repository's tags and releases before retrying:
 a draft may already exist. Do not move or replace a published tag. Follow the shared
-[release guide](https://github.com/hoverkraft-tech/ci-github-publish/blob/3.0.2/docs/usage/release.md)
+[release guide](https://github.com/hoverkraft-tech/ci-github-publish/blob/main/docs/usage/release.md)
 for release state and recovery behavior.
