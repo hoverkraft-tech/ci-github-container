@@ -88,8 +88,8 @@ Shared action to configure Docker tooling and OCI registry authentication.
     # Required Docker version. The action installs it when the active Docker client or daemon reports a different version.
     # When `DOCKER_HOST` is set, the Docker daemon is managed outside of the runner (e.g. a Docker-in-Docker sidecar) and is kept as is.
     #
-    # Default: `29.7.2`
-    docker-version: 29.7.2
+    # Default: `29.10.1`
+    docker-version: 29.10.1
 
     # Buildx version used by docker/setup-buildx-action.
     #
@@ -98,8 +98,8 @@ Shared action to configure Docker tooling and OCI registry authentication.
 
     # BuildKit image used by the `docker-container` driver; ignored with `docker`.
     #
-    # Default: `moby/buildkit:v0.35.1`
-    buildkit-image: moby/buildkit:v0.35.1
+    # Default: `moby/buildkit:v0.35.2`
+    buildkit-image: moby/buildkit:v0.35.2
 ````
 
 <!-- usage:end -->
@@ -131,10 +131,10 @@ Shared action to configure Docker tooling and OCI registry authentication.
 | **`buildx-driver`**           | Buildx driver: `docker-container` (default) or `docker`.                                                                                         | **false**    | `docker-container`      |
 |                               | Use `docker` to reuse the Docker daemon's builder without pulling or starting a BuildKit container.                                              |              |                         |
 |                               | The Buildx version remains managed by this action. Ignored when `setup-buildx` is `false`.                                                       |              |                         |
-| **`docker-version`**          | Required Docker version. The action installs it when the active Docker client or daemon reports a different version.                             | **false**    | `29.7.2`                |
+| **`docker-version`**          | Required Docker version. The action installs it when the active Docker client or daemon reports a different version.                             | **false**    | `29.10.1`               |
 |                               | When `DOCKER_HOST` is set, the Docker daemon is managed outside of the runner (e.g. a Docker-in-Docker sidecar) and is kept as is.               |              |                         |
 | **`buildx-version`**          | Buildx version used by docker/setup-buildx-action.                                                                                               | **false**    | `v0.39.1`               |
-| **`buildkit-image`**          | BuildKit image used by the `docker-container` driver; ignored with `docker`.                                                                     | **false**    | `moby/buildkit:v0.35.1` |
+| **`buildkit-image`**          | BuildKit image used by the `docker-container` driver; ignored with `docker`.                                                                     | **false**    | `moby/buildkit:v0.35.2` |
 
 <!-- inputs:end -->
 
