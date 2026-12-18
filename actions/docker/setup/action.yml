@@ -66,7 +66,7 @@ inputs:
       Required Docker version. The action installs it when the active Docker client or daemon reports a different version.
       When `DOCKER_HOST` is set, the Docker daemon is managed outside of the runner (e.g. a Docker-in-Docker sidecar) and is kept as is.
     # renovate: datasource=docker depName=docker versioning=docker
-    default: "29.7.2"
+    default: "29.10.1"
     required: false
   buildx-version:
     description: |
@@ -78,7 +78,7 @@ inputs:
     description: |
       BuildKit image used by the `docker-container` driver; ignored with `docker`.
     # renovate: datasource=docker depName=moby/buildkit versioning=docker
-    default: "moby/buildkit:v0.35.1"
+    default: "moby/buildkit:v0.35.2"
     required: false
 
 outputs:
