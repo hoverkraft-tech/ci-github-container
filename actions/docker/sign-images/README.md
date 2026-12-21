@@ -47,7 +47,7 @@ permissions:
 ## Usage
 
 ````yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/sign-images@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
+- uses: hoverkraft-tech/ci-github-container/actions/docker/sign-images@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
   with:
     # Images to sign.
     # Can be a single image or a list of images separated by commas or newlines or spaces.
