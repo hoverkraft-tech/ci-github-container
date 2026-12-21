@@ -34,7 +34,7 @@ For development and tests, see the [action package guide](../../../docs/developm
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/prune-pull-requests-image-tags@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
+- uses: hoverkraft-tech/ci-github-container/actions/docker/prune-pull-requests-image-tags@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
   with:
     # Image name
     image: ""

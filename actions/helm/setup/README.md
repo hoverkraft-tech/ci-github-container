@@ -37,7 +37,7 @@ Checkout and source generation remain caller-owned.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/helm/setup@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
+- uses: hoverkraft-tech/ci-github-container/actions/helm/setup@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
   with:
     # Ensure chart-testing and its Yamale/yamllint dependencies are available in addition to Helm.
     # Default: `false`
