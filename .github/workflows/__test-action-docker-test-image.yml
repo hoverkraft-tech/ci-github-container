@@ -115,7 +115,7 @@ jobs:
           timeout: "10"
 
       - name: Arrange - Download the test report for verification
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
         with:
           artifact-ids: ${{ steps.failing.outputs.report-artifact-id }}
           path: ${{ steps.arrange.outputs.root }}/download
@@ -177,7 +177,7 @@ jobs:
             assert.equal(containers.stdout.trim(), '');
 
       - name: Cleanup - Discard verified negative fixture results
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
         with:
           artifact-ids: ${{ steps.failing.outputs.report-artifact-id }},${{ steps.timeout.outputs.report-artifact-id }}
 

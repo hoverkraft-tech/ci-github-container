@@ -225,7 +225,7 @@ runs:
           }
 
     - id: slugify-platform
-      uses: hoverkraft-tech/ci-github-common/actions/slugify@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+      uses: hoverkraft-tech/ci-github-common/actions/slugify@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
       with:
         value: ${{ inputs.platform }}
 

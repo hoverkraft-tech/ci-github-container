@@ -9,7 +9,7 @@ permissions: {}
 
 jobs:
   main:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/stale.yml@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/stale.yml@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
     permissions:
       issues: write
       pull-requests: write
