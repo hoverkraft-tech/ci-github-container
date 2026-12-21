@@ -60,7 +60,7 @@ jobs:
 
       - name: Plan release
         id: plan-release
-        uses: hoverkraft-tech/ci-github-publish/actions/release/plan@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
+        uses: hoverkraft-tech/ci-github-publish/actions/release/plan@382c41eadb7568dc1c34d82a291cac23b4db286b # 3.1.7
         with:
           target-ref: ${{ github.sha }}
           force: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
@@ -68,7 +68,7 @@ jobs:
 
       - name: Create and publish release
         if: steps.plan-release.outputs.should-release == 'true' && steps.plan-release.outputs.tag != ''
-        uses: hoverkraft-tech/ci-github-publish/actions/release/create@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
+        uses: hoverkraft-tech/ci-github-publish/actions/release/create@382c41eadb7568dc1c34d82a291cac23b4db286b # 3.1.7
         with:
           tag: ${{ steps.plan-release.outputs.tag }}
           target-ref: ${{ github.sha }}

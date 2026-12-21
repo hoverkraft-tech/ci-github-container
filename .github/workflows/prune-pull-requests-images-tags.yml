@@ -106,7 +106,7 @@ jobs:
       packages: write
     steps:
       - id: is-organization-or-user
-        uses: hoverkraft-tech/ci-github-common/actions/repository-owner-is-organization@73862de42705ab6c0002356ede16ab29aacde805 # 8.0.0
+        uses: hoverkraft-tech/ci-github-common/actions/repository-owner-is-organization@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
 
       - name: Wait for package visibility
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
