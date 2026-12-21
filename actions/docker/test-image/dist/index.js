@@ -1,46 +1,18 @@
-import { createRequire as __WEBPACK_EXTERNAL_createRequire } from "module";
-/******/ // The require scope
-/******/ var __nccwpck_require__ = {};
-/******/ 
-/************************************************************************/
-/******/ /* webpack/runtime/define property getters */
-/******/ (() => {
-/******/ 	// define getter functions for harmony exports
-/******/ 	__nccwpck_require__.d = (exports, definition) => {
-/******/ 		for(var key in definition) {
-/******/ 			if(__nccwpck_require__.o(definition, key) && !__nccwpck_require__.o(exports, key)) {
-/******/ 				Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-/******/ 			}
-/******/ 		}
-/******/ 	};
-/******/ })();
-/******/ 
-/******/ /* webpack/runtime/hasOwnProperty shorthand */
-/******/ (() => {
-/******/ 	__nccwpck_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-/******/ })();
-/******/ 
-/************************************************************************/
-var __webpack_exports__ = {};
+import { createHash as __WEBPACK_EXTERNAL_MODULE_node_crypto_803ecaf5_createHash__, randomUUID as __WEBPACK_EXTERNAL_MODULE_node_crypto_803ecaf5_randomUUID__ } from "node:crypto";
+import { appendFileSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_appendFileSync__, chmodSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_chmodSync__, closeSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_closeSync__, copyFileSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_copyFileSync__, existsSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_existsSync__, globSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_globSync__, lstatSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_lstatSync__, mkdirSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_mkdirSync__, mkdtempSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_mkdtempSync__, openSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_openSync__, readFileSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_readFileSync__, readdirSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_readdirSync__, realpathSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_realpathSync__, rmSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_rmSync__, statSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_statSync__, writeFileSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_writeFileSync__, writeSync as __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_writeSync__ } from "node:fs";
+import { tmpdir as __WEBPACK_EXTERNAL_MODULE_node_os_e12349cb_tmpdir__ } from "node:os";
+import { default as __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__ } from "node:path";
+import { spawn as __WEBPACK_EXTERNAL_MODULE_node_child_process_7aa195c7_spawn__ } from "node:child_process";
 
-// EXPORTS
-__nccwpck_require__.d(__webpack_exports__, {
-  Vk: () => (/* reexport */ Configuration),
-  d5: () => (/* reexport */ ContainerReports),
-  MT: () => (/* reexport */ ContainerTest),
-  eM: () => (/* reexport */ Reports),
-  di: () => (/* reexport */ Tooling)
-});
+;// external "node:crypto"
 
-;// CONCATENATED MODULE: external "node:crypto"
-const external_node_crypto_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:crypto");
-;// CONCATENATED MODULE: external "node:fs"
-const external_node_fs_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:fs");
-;// CONCATENATED MODULE: external "node:os"
-const external_node_os_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:os");
-;// CONCATENATED MODULE: external "node:path"
-const external_node_path_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:path");
-;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/util.js
+;// external "node:fs"
+
+;// external "node:os"
+
+;// external "node:path"
+
+;// ./node_modules/fast-xml-parser/src/util.js
 
 
 const nameStartChar = ':A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD';
@@ -102,7 +74,7 @@ const DANGEROUS_PROPERTY_NAMES = [
 ];
 
 const criticalProperties = ["__proto__", "constructor", "prototype"];
-;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/validator.js
+;// ./node_modules/fast-xml-parser/src/validator.js
 
 
 
@@ -620,7 +592,7 @@ function getLineNumberForPosition(xmlData, index) {
 function getPositionFromMatch(match) {
   return match.startIndex + match[1].length;
 }
-;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/fxp.js
+;// ./node_modules/fast-xml-parser/src/fxp.js
 
 
 
@@ -631,7 +603,7 @@ const XMLValidator = {
   validate: validate
 }
 
-;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/xmlparser/OptionsBuilder.js
+;// ./node_modules/fast-xml-parser/src/xmlparser/OptionsBuilder.js
 
 
 
@@ -796,7 +768,7 @@ const buildOptions = function (options) {
   //console.debug(built.processEntities)
   return built;
 };
-;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/xmlparser/xmlNode.js
+;// ./node_modules/fast-xml-parser/src/xmlparser/xmlNode.js
 
 
 let METADATA_SYMBOL;
@@ -852,7 +824,7 @@ class XmlNode {
   }
 }
 
-;// CONCATENATED MODULE: ./node_modules/xml-naming/src/index.js
+;// ./node_modules/xml-naming/src/index.js
 /**
  * xml-naming
  * Validates XML Name productions as defined in the XML 1.0 and 1.1 specifications.
@@ -1235,7 +1207,7 @@ const sanitize = (str, production = 'name', { replacement = '_', asciiOnly = fal
 
   return result || replacement;
 };
-;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/xmlparser/DocTypeReader.js
+;// ./node_modules/fast-xml-parser/src/xmlparser/DocTypeReader.js
 
 
 class DocTypeReader {
@@ -1662,7 +1634,7 @@ function validateEntityName(name, xmlVersion) {
     else
         throw new Error(`Invalid entity name ${name}`);
 }
-;// CONCATENATED MODULE: ./node_modules/anynum/digitTable.js
+;// ./node_modules/anynum/digitTable.js
 /**
  * Flat lookup table: maps Unicode code point → ASCII digit (0-9).
  * Only decimal digit characters (Unicode category Nd) are included.
@@ -1780,7 +1752,7 @@ for (const zero of SCRIPT_ZEROS) {
 
 
 
-;// CONCATENATED MODULE: ./node_modules/anynum/anynum.js
+;// ./node_modules/anynum/anynum.js
 
 
 
@@ -1916,7 +1888,7 @@ function anynum(str) {
 
 
 /* harmony default export */ const anynum_anynum = (anynum);
-;// CONCATENATED MODULE: ./node_modules/strnum/strnum.js
+;// ./node_modules/strnum/strnum.js
 const hexRegex = /^[-+]?0x[a-fA-F0-9]+$/;
 const binRegex = /^0b[01]+$/;
 const octRegex = /^0o[0-7]+$/;
@@ -2094,7 +2066,7 @@ function handleInfinity(str, num, options) {
     }
 }
 
-;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/ignoreAttributes.js
+;// ./node_modules/fast-xml-parser/src/ignoreAttributes.js
 function getIgnoreAttributesFn(ignoreAttributes) {
     if (typeof ignoreAttributes === 'function') {
         return ignoreAttributes
@@ -2113,7 +2085,7 @@ function getIgnoreAttributesFn(ignoreAttributes) {
     }
     return () => false
 }
-;// CONCATENATED MODULE: ./node_modules/path-expression-matcher/src/Matcher.js
+;// ./node_modules/path-expression-matcher/src/Matcher.js
 
 
 /**
@@ -2778,7 +2750,7 @@ class Matcher {
   }
 }
 
-;// CONCATENATED MODULE: ./node_modules/path-expression-matcher/src/Expression.js
+;// ./node_modules/path-expression-matcher/src/Expression.js
 /**
  * Expression - Parses and stores a tag pattern expression
  * 
@@ -3011,7 +2983,7 @@ class Expression {
     return this.pattern;
   }
 }
-;// CONCATENATED MODULE: ./node_modules/path-expression-matcher/src/ExpressionSet.js
+;// ./node_modules/path-expression-matcher/src/ExpressionSet.js
 /**
  * ExpressionSet - An indexed collection of Expressions for efficient bulk matching
  *
@@ -3238,7 +3210,7 @@ class ExpressionSet {
   }
 }
 
-;// CONCATENATED MODULE: ./node_modules/@nodable/entities/src/entities.js
+;// ./node_modules/@nodable/entities/src/entities.js
 // ---------------------------------------------------------------------------
 // Complete HTML5 named entity reference
 // Organized by logical categories for easy maintenance and selective importing
@@ -3248,7 +3220,7 @@ class ExpressionSet {
  * Basic Latin & Special Characters
  * @type {Record<string, string>}
  */
-const BASIC_LATIN = {
+const BASIC_LATIN = (/* unused pure expression or super */ null && ({
   amp: '&',
   AMP: '&',
   lt: '<',
@@ -3326,13 +3298,13 @@ const BASIC_LATIN = {
   times: '×',
   div: '÷',
   divide: '÷',
-};
+}));
 
 /**
  * Latin Extended & Accented Letters (A-Z)
  * @type {Record<string, string>}
  */
-const LATIN_ACCENTS = {
+const LATIN_ACCENTS = (/* unused pure expression or super */ null && ({
   Agrave: 'À',
   agrave: 'à',
   Aacute: 'Á',
@@ -3396,13 +3368,13 @@ const LATIN_ACCENTS = {
   szlig: 'ß',
   yuml: 'ÿ',
   Yuml: 'Ÿ',
-};
+}));
 
 /**
  * Latin Extended (Letters with diacritics)
  * @type {Record<string, string>}
  */
-const LATIN_EXTENDED = {
+const LATIN_EXTENDED = (/* unused pure expression or super */ null && ({
   Amacr: 'Ā',
   amacr: 'ā',
   Abreve: 'Ă',
@@ -3520,13 +3492,13 @@ const LATIN_EXTENDED = {
   zdot: 'ż',
   Zcaron: 'Ž',
   zcaron: 'ž',
-};
+}));
 
 /**
  * Greek Letters
  * @type {Record<string, string>}
  */
-const GREEK = {
+const GREEK = (/* unused pure expression or super */ null && ({
   Alpha: 'Α',
   alpha: 'α',
   Beta: 'Β',
@@ -3597,13 +3569,13 @@ const GREEK = {
   Gammad: 'Ϝ',
   gammad: 'ϝ',
   digamma: 'ϝ',
-};
+}));
 
 /**
  * Cyrillic Letters
  * @type {Record<string, string>}
  */
-const CYRILLIC = {
+const CYRILLIC = (/* unused pure expression or super */ null && ({
   Afr: '𝔄',
   afr: '𝔞',
   Acy: 'А',
@@ -3698,13 +3670,13 @@ const CYRILLIC = {
   ubrcy: 'ў',
   DZcy: 'Џ',
   dzcy: 'џ',
-};
+}));
 
 /**
  * Mathematical Operators & Relations
  * @type {Record<string, string>}
  */
-const MATH = {
+const MATH = (/* unused pure expression or super */ null && ({
   plus: '+',
   pm: '±',
   times: '×',
@@ -3786,13 +3758,13 @@ const MATH = {
   lesseqqgtr: '⪋',
   greater: '>',
   less: '<',
-};
+}));
 
 /**
  * Mathematical Operators (Advanced)
  * @type {Record<string, string>}
  */
-const MATH_ADVANCED = {
+const MATH_ADVANCED = (/* unused pure expression or super */ null && ({
   alefsym: 'ℵ',
   aleph: 'ℵ',
   beth: 'ℶ',
@@ -3913,13 +3885,13 @@ const MATH_ADVANCED = {
   npr: '⊀',
   nsucc: '⊁',
   nsc: '⊁',
-};
+}));
 
 /**
  * Arrows
  * @type {Record<string, string>}
  */
-const ARROWS = {
+const ARROWS = (/* unused pure expression or super */ null && ({
   larr: '←',
   leftarrow: '←',
   LeftArrow: '←',
@@ -4070,13 +4042,13 @@ const ARROWS = {
   LeftArrowBar: '⇤',
   rarrb: '⇥',
   RightArrowBar: '⇥',
-};
+}));
 
 /**
  * Geometric Shapes
  * @type {Record<string, string>}
  */
-const SHAPES = {
+const SHAPES = (/* unused pure expression or super */ null && ({
   square: '□',
   Square: '□',
   squ: '□',
@@ -4169,13 +4141,13 @@ const SHAPES = {
   boxvH: '╪',
   boxVh: '╫',
   boxVH: '╬',
-};
+}));
 
 /**
  * Punctuation & Diacritics
  * @type {Record<string, string>}
  */
-const PUNCTUATION = {
+const PUNCTUATION = (/* unused pure expression or super */ null && ({
   excl: '!',
   iexcl: '¡',
   brvbar: '¦',
@@ -4226,7 +4198,7 @@ const PUNCTUATION = {
   DiacriticalDot: '˙',
   DiacriticalDoubleAcute: '˝',
   grave: '`',
-};
+}));
 
 /**
  * Currency Symbols
@@ -4254,7 +4226,7 @@ const CURRENCY = {
  * Fractions
  * @type {Record<string, string>}
  */
-const FRACTIONS = {
+const FRACTIONS = (/* unused pure expression or super */ null && ({
   frac12: '½',
   half: '½',
   frac13: '⅓',
@@ -4272,13 +4244,13 @@ const FRACTIONS = {
   frac58: '⅝',
   frac78: '⅞',
   frasl: '⁄',
-};
+}));
 
 /**
  * Miscellaneous Symbols
  * @type {Record<string, string>}
  */
-const MISC_SYMBOLS = {
+const MISC_SYMBOLS = (/* unused pure expression or super */ null && ({
   trade: '™',
   TRADE: '™',
   telrec: '⌕',
@@ -4343,7 +4315,7 @@ const MISC_SYMBOLS = {
   nvDash: '⊭',
   nVdash: '⊮',
   nVDash: '⊯',
-};
+}));
 
 const XML = {
   amp: "&",
@@ -4378,7 +4350,7 @@ const COMMON_HTML = {
 // Note: NUMERIC_ENTITIES (&#NNN; / &#xHH;) are handled by the scanner directly
 // via String.fromCodePoint() without any map lookup.
 // ---------------------------------------------------------------------------
-;// CONCATENATED MODULE: ./node_modules/@nodable/entities/src/EntityDecoder.js
+;// ./node_modules/@nodable/entities/src/EntityDecoder.js
 // ---------------------------------------------------------------------------
 // Built-in named entity map  (name → replacement string)
 // No regex, no {regex,val} objects — just flat key/value pairs.
@@ -5023,7 +4995,7 @@ class EntityDecoder {
     return this._applyNCRAction(effective, token, cp);
   }
 }
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/contexts/sql.js
+;// ./node_modules/is-unsafe/src/contexts/sql.js
 /**
  * SQL context patterns — high-precision rules only.
  *
@@ -5120,7 +5092,7 @@ const SQL_PATTERNS = [
 
 /* harmony default export */ const sql = (SQL_PATTERNS);
 
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/contexts/sql-strict.js
+;// ./node_modules/is-unsafe/src/contexts/sql-strict.js
 /**
  * SQL-STRICT context patterns.
  *
@@ -5169,7 +5141,7 @@ const SQL_STRICT_PATTERNS = [...sql, ...SQL_STRICT_EXTRA];
 
 /* harmony default export */ const sql_strict = (SQL_STRICT_PATTERNS);
 
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/util/decode-entities.js
+;// ./node_modules/is-unsafe/src/util/decode-entities.js
 /**
  * Decode the HTML character references that matter for markup-context
  * detection.
@@ -5219,7 +5191,7 @@ function decodeEntities(input) {
   });
 }
 
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/contexts/html.js
+;// ./node_modules/is-unsafe/src/contexts/html.js
 /**
  * HTML context patterns.
  *
@@ -5323,7 +5295,7 @@ const HTML_PATTERNS = [
 
 /* harmony default export */ const html = (HTML_PATTERNS);
 
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/contexts/xml.js
+;// ./node_modules/is-unsafe/src/contexts/xml.js
 /**
  * XML context patterns.
  *
@@ -5404,7 +5376,7 @@ const XML_PATTERNS = [
 
 /* harmony default export */ const xml = (XML_PATTERNS);
 
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/contexts/svg.js
+;// ./node_modules/is-unsafe/src/contexts/svg.js
 /**
  * SVG context patterns.
  *
@@ -5487,7 +5459,7 @@ const SVG_PATTERNS = [
 
 /* harmony default export */ const svg = (SVG_PATTERNS);
 
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/contexts/shell.js
+;// ./node_modules/is-unsafe/src/contexts/shell.js
 /**
  * SHELL context patterns.
  *
@@ -5594,7 +5566,7 @@ const SHELL_PATTERNS = [
 
 /* harmony default export */ const shell = (SHELL_PATTERNS);
 
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/contexts/redos.js
+;// ./node_modules/is-unsafe/src/contexts/redos.js
 /**
  * REDOS context patterns.
  *
@@ -5656,7 +5628,7 @@ const REDOS_PATTERNS = [
 
 /* harmony default export */ const redos = (REDOS_PATTERNS);
 
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/contexts/nosql.js
+;// ./node_modules/is-unsafe/src/contexts/nosql.js
 /**
  * NOSQL context patterns.
  *
@@ -5772,7 +5744,7 @@ const NOSQL_PATTERNS = [
 
 /* harmony default export */ const nosql = (NOSQL_PATTERNS);
 
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/contexts/log.js
+;// ./node_modules/is-unsafe/src/contexts/log.js
 /**
  * LOG context patterns.
  *
@@ -5872,7 +5844,7 @@ const LOG_PATTERNS = [
 
 /* harmony default export */ const log = (LOG_PATTERNS);
 
-;// CONCATENATED MODULE: ./node_modules/is-unsafe/src/index.js
+;// ./node_modules/is-unsafe/src/index.js
 /**
  * is-unsafe v2
  *
@@ -6166,7 +6138,7 @@ function allUnsafe(value, context) {
 
 /* harmony default export */ const src = ((/* unused pure expression or super */ null && (isUnsafe)));
 
-;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/xmlparser/OrderedObjParser.js
+;// ./node_modules/fast-xml-parser/src/xmlparser/OrderedObjParser.js
 
 ///@ts-check
 
@@ -7080,7 +7052,7 @@ function sanitizeName(name, options) {
   }
   return name;
 }
-;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/xmlparser/node2json.js
+;// ./node_modules/fast-xml-parser/src/xmlparser/node2json.js
 
 
 
@@ -7258,7 +7230,7 @@ function isLeafTag(obj, options) {
 
   return false;
 }
-;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/xmlparser/XMLParser.js
+;// ./node_modules/fast-xml-parser/src/xmlparser/XMLParser.js
 /* global Uint8Array */
 
 
@@ -7336,7 +7308,7 @@ class XMLParser {
         return XmlNode.getMetaDataSymbol();
     }
 }
-;// CONCATENATED MODULE: ./src/Reports.js
+;// ./src/Reports.js
 
 
 
@@ -7344,10 +7316,10 @@ class XMLParser {
 
 class Reports {
 	static fingerprint(file) {
-		const stat = (0,external_node_fs_namespaceObject.statSync)(file, { bigint: true });
+		const stat = __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_statSync__(file, { bigint: true });
 		if (!stat.isFile() || stat.size > 20_000_000n)
 			throw new Error(`Expected a report file of at most 20 MB: ${file}`);
-		return `${stat.ino}:${stat.mtimeNs}:${(0,external_node_crypto_namespaceObject.createHash)("sha256").update((0,external_node_fs_namespaceObject.readFileSync)(file)).digest("hex")}`;
+		return `${stat.ino}:${stat.mtimeNs}:${__WEBPACK_EXTERNAL_MODULE_node_crypto_803ecaf5_createHash__("sha256").update(__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_readFileSync__(file)).digest("hex")}`;
 	}
 
 	static async select(directory, patterns, { required = true } = {}) {
@@ -7359,12 +7331,12 @@ class Reports {
 			throw new Error("report-file must contain explicit paths or globs.");
 		const exclusions = entries
 			.filter((entry) => entry.startsWith("!"))
-			.map((entry) => external_node_path_namespaceObject.resolve(directory, entry.slice(1)));
+			.map((entry) => __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.resolve(directory, entry.slice(1)));
 		const files = new Set();
 		for (const entry of entries.filter((entry) => !entry.startsWith("!"))) {
-			const matches = (0,external_node_fs_namespaceObject.globSync)(external_node_path_namespaceObject.resolve(directory, entry), {
+			const matches = __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_globSync__(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.resolve(directory, entry), {
 				exclude: exclusions,
-			}).filter((file) => (0,external_node_fs_namespaceObject.lstatSync)(file).isFile());
+			}).filter((file) => __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_lstatSync__(file).isFile());
 			if (required && matches.length === 0)
 				throw new Error(`No current test report matches: ${entry}`);
 			for (const file of matches) files.add(file);
@@ -7375,9 +7347,9 @@ class Reports {
 	}
 
 	constructor(file) {
-		if ((0,external_node_fs_namespaceObject.statSync)(file).size > 20_000_000)
+		if (__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_statSync__(file).size > 20_000_000)
 			throw new Error(`JUnit report exceeds 20 MB: ${file}`);
-		const source = (0,external_node_fs_namespaceObject.readFileSync)(file, "utf8");
+		const source = __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_readFileSync__(file, "utf8");
 		if (
 			source.length > 20_000_000 ||
 			/<!DOCTYPE|<!ENTITY/i.test(source) ||
@@ -7447,7 +7419,7 @@ class Reports {
 	}
 }
 
-;// CONCATENATED MODULE: ./src/Configuration.js
+;// ./src/Configuration.js
 
 
 
@@ -7483,7 +7455,7 @@ class Configuration {
 	static engine(directory, requested = "auto") {
 		if (!["auto", "goss", "testcontainers-node"].includes(requested))
 			throw new Error(`Unsupported engine: ${requested}`);
-		const files = (0,external_node_fs_namespaceObject.readdirSync)(directory, { withFileTypes: true })
+		const files = __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_readdirSync__(directory, { withFileTypes: true })
 			.filter((entry) => entry.isFile())
 			.map((entry) => entry.name);
 		const matches = {
@@ -7501,7 +7473,7 @@ class Configuration {
 		if (
 			!matches[engine].length ||
 			matches[engine].some(
-				(file) => !(0,external_node_fs_namespaceObject.readFileSync)(external_node_path_namespaceObject.join(directory, file), "utf8").trim(),
+				(file) => !__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_readFileSync__(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, file), "utf8").trim(),
 			)
 		)
 			throw new Error(`Missing or empty ${engine} suite in ${directory}`);
@@ -7519,9 +7491,9 @@ class Configuration {
 	}
 
 	static dockerArgs(directory) {
-		const file = external_node_path_namespaceObject.join(directory, "docker-args");
-		if (!(0,external_node_fs_namespaceObject.existsSync)(file)) return [];
-		const args = (0,external_node_fs_namespaceObject.readFileSync)(file, "utf8")
+		const file = __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "docker-args");
+		if (!__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_existsSync__(file)) return [];
+		const args = __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_readFileSync__(file, "utf8")
 			.split(/\r?\n/)
 			.map((line) => line.trim())
 			.filter((line) => line && !line.startsWith("#"));
@@ -7538,7 +7510,7 @@ class Configuration {
 			if (tmpfs) {
 				const target = tmpfs[1];
 				if (
-					target === external_node_path_namespaceObject.posix.normalize(target) &&
+					target === __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.posix.normalize(target) &&
 					target !== "/" &&
 					target !== "/goss-bin" &&
 					!target.startsWith("/goss-bin/") &&
@@ -7556,9 +7528,9 @@ class Configuration {
 
 	async prepare() {
 		const { inputs, environment } = this;
-		const workingDirectory = (0,external_node_fs_namespaceObject.realpathSync)(inputs.workingDirectory || ".");
+		const workingDirectory = __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_realpathSync__(inputs.workingDirectory || ".");
 		if (
-			!(0,external_node_fs_namespaceObject.statSync)(workingDirectory).isDirectory() ||
+			!__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_statSync__(workingDirectory).isDirectory() ||
 			/[:\n]/.test(workingDirectory)
 		)
 			throw new Error(
@@ -7572,14 +7544,14 @@ class Configuration {
 		const dockerArgs = Configuration.dockerArgs(workingDirectory);
 		if (
 			selection.engine !== "goss" &&
-			(0,external_node_fs_namespaceObject.existsSync)(external_node_path_namespaceObject.join(workingDirectory, "docker-args"))
+			__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_existsSync__(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(workingDirectory, "docker-args"))
 		)
 			throw new Error(
 				"docker-args applies only to Goss suites; configure Testcontainers in the native suite.",
 			);
 		if (
 			selection.engine === "goss" &&
-			(0,external_node_fs_namespaceObject.existsSync)(external_node_path_namespaceObject.join(workingDirectory, "goss_wait.yaml"))
+			__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_existsSync__(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(workingDirectory, "goss_wait.yaml"))
 		)
 			throw new Error(
 				"goss_wait.yaml is not executed. Keep startup, readiness and cleanup in a goss.yaml command or script, then remove this file.",
@@ -7602,12 +7574,12 @@ class Configuration {
 				{ required: false },
 			))
 				baseline[file] = Reports.fingerprint(file);
-		const temporary = environment.RUNNER_TEMP || (0,external_node_os_namespaceObject.tmpdir)();
-		(0,external_node_fs_namespaceObject.mkdirSync)(temporary, { recursive: true });
-		const directory = (0,external_node_fs_namespaceObject.mkdtempSync)(external_node_path_namespaceObject.join(temporary, "ci-container-test-"));
-		const id = (0,external_node_crypto_namespaceObject.randomUUID)();
+		const temporary = environment.RUNNER_TEMP || __WEBPACK_EXTERNAL_MODULE_node_os_e12349cb_tmpdir__();
+		__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_mkdirSync__(temporary, { recursive: true });
+		const directory = __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_mkdtempSync__(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(temporary, "ci-container-test-"));
+		const id = __WEBPACK_EXTERNAL_MODULE_node_crypto_803ecaf5_randomUUID__();
 		for (const child of ["reports", "diagnostics", "tools"])
-			(0,external_node_fs_namespaceObject.mkdirSync)(external_node_path_namespaceObject.join(directory, child));
+			__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_mkdirSync__(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, child));
 		return {
 			...selection,
 			dockerArgs,
@@ -7623,13 +7595,13 @@ class Configuration {
 			reportFile: inputs.reportFile || "",
 			baseline,
 			runnerName: `ci-image-test-${id}`,
-			junit: external_node_path_namespaceObject.join(directory, "reports", "junit.xml"),
-			log: external_node_path_namespaceObject.join(directory, "diagnostics", "engine.log"),
+			junit: __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "reports", "junit.xml"),
+			log: __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "diagnostics", "engine.log"),
 		};
 	}
 }
 
-;// CONCATENATED MODULE: ./src/ContainerReports.js
+;// ./src/ContainerReports.js
 
 
 
@@ -7643,8 +7615,8 @@ class ContainerReports {
 		if (!state.imageId || !state.platform)
 			throw new Error("Resolve the image before registering its test reports.");
 		const project =
-			external_node_path_namespaceObject.relative((0,external_node_fs_namespaceObject.realpathSync)(workspace), state.workingDirectory)
-				.split(external_node_path_namespaceObject.sep)
+			__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.relative(__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_realpathSync__(workspace), state.workingDirectory)
+				.split(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.sep)
 				.join("/") || ".";
 		return {
 			name: "Container image tests",
@@ -7676,23 +7648,23 @@ class ContainerReports {
 
 	async stageReports(directory) {
 		const copy = (source, destination) => {
-			if (!(0,external_node_fs_namespaceObject.lstatSync)(source).isFile())
+			if (!__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_lstatSync__(source).isFile())
 				throw new Error(
 					"Native reports must be regular files without symlinks.",
 				);
 			Reports.fingerprint(source);
-			(0,external_node_fs_namespaceObject.copyFileSync)(source, destination);
+			__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_copyFileSync__(source, destination);
 		};
 		// Keep the engine's evidence even if an additional required report is missing.
-		if ((0,external_node_fs_namespaceObject.existsSync)(this.state.junit))
-			copy(this.state.junit, external_node_path_namespaceObject.join(directory, "junit.xml"));
+		if (__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_existsSync__(this.state.junit))
+			copy(this.state.junit, __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "junit.xml"));
 		const files = await this.reportFiles();
 		const additional = files.filter(
-			(file) => external_node_path_namespaceObject.resolve(file) !== external_node_path_namespaceObject.resolve(this.state.junit),
+			(file) => __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.resolve(file) !== __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.resolve(this.state.junit),
 		);
-		if (additional.length) (0,external_node_fs_namespaceObject.mkdirSync)(external_node_path_namespaceObject.join(directory, "additional"));
+		if (additional.length) __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_mkdirSync__(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "additional"));
 		for (const [index, file] of additional.entries())
-			copy(file, external_node_path_namespaceObject.join(directory, "additional", `${index}.xml`));
+			copy(file, __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "additional", `${index}.xml`));
 		return files;
 	}
 
@@ -7702,7 +7674,7 @@ class ContainerReports {
 			? await Reports.select(state.workingDirectory, state.reportFile)
 			: [state.junit];
 		for (const file of files) {
-			if (!(0,external_node_fs_namespaceObject.existsSync)(file))
+			if (!__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_existsSync__(file))
 				throw new Error(`Missing native test report: ${file}`);
 			if (state.baseline[file] === Reports.fingerprint(file))
 				throw new Error(`Stale report from before this invocation: ${file}`);
@@ -7729,14 +7701,14 @@ class ContainerReports {
 			attempt: state.attempt,
 			tests: counts,
 			reports: files,
-			logs: external_node_path_namespaceObject.join(state.directory, "diagnostics"),
+			logs: __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(state.directory, "diagnostics"),
 		};
 	}
 }
 
-;// CONCATENATED MODULE: external "node:child_process"
-const external_node_child_process_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:child_process");
-;// CONCATENATED MODULE: ./src/Command.js
+;// external "node:child_process"
+
+;// ./src/Command.js
 
 
 
@@ -7754,11 +7726,11 @@ class Command {
 		const remaining = this.deadline - Date.now();
 		if (remaining <= 0 || this.signal?.aborted)
 			throw new Error("Container test execution timed out or was cancelled.");
-		const output = log ? (0,external_node_fs_namespaceObject.openSync)(log, "a", 0o600) : undefined;
-		const report = stdoutFile ? (0,external_node_fs_namespaceObject.openSync)(stdoutFile, "w", 0o600) : undefined;
+		const output = log ? __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_openSync__(log, "a", 0o600) : undefined;
+		const report = stdoutFile ? __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_openSync__(stdoutFile, "w", 0o600) : undefined;
 		try {
 			return await new Promise((resolve, reject) => {
-				const child = (0,external_node_child_process_namespaceObject.spawn)(file, args, {
+				const child = __WEBPACK_EXTERNAL_MODULE_node_child_process_7aa195c7_spawn__(file, args, {
 					cwd,
 					env: { ...process.env, ...env },
 					detached: true,
@@ -7786,8 +7758,8 @@ class Command {
 				timer.unref();
 				this.signal?.addEventListener("abort", terminate, { once: true });
 				const capture = (data, stderr) => {
-					if (output !== undefined) (0,external_node_fs_namespaceObject.writeSync)(output, data);
-					if (report !== undefined && !stderr) (0,external_node_fs_namespaceObject.writeSync)(report, data);
+					if (output !== undefined) __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_writeSync__(output, data);
+					if (report !== undefined && !stderr) __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_writeSync__(report, data);
 					if (!quiet && (stderr || report === undefined))
 						(stderr ? process.stderr : process.stdout).write(data);
 					if (!stderr && text.length < 2_000_000) text += data.toString();
@@ -7814,13 +7786,13 @@ class Command {
 				});
 			});
 		} finally {
-			if (output !== undefined) (0,external_node_fs_namespaceObject.closeSync)(output);
-			if (report !== undefined) (0,external_node_fs_namespaceObject.closeSync)(report);
+			if (output !== undefined) __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_closeSync__(output);
+			if (report !== undefined) __WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_closeSync__(report);
 		}
 	}
 }
 
-;// CONCATENATED MODULE: ./src/DockerRuntime.js
+;// ./src/DockerRuntime.js
 
 
 
@@ -7851,7 +7823,7 @@ class DockerRuntime {
 		if (!endpoint?.startsWith("unix://"))
 			throw new Error("A local Unix Docker socket is required.");
 		state.socket = endpoint.slice("unix://".length);
-		if (!(0,external_node_fs_namespaceObject.statSync)(state.socket).isSocket())
+		if (!__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_statSync__(state.socket).isSocket())
 			throw new Error("Docker endpoint is not a Unix socket.");
 		const info = JSON.parse(
 			(
@@ -7892,7 +7864,7 @@ class DockerRuntime {
 	}
 }
 
-;// CONCATENATED MODULE: ./src/Tooling.js
+;// ./src/Tooling.js
 
 
 
@@ -7920,7 +7892,7 @@ class Tooling {
 		const expected = line?.trim().split(/\s+/)[0];
 		if (
 			!/^[a-f0-9]{64}$/.test(expected || "") ||
-			(0,external_node_crypto_namespaceObject.createHash)("sha256").update(bytes).digest("hex") !== expected
+			__WEBPACK_EXTERNAL_MODULE_node_crypto_803ecaf5_createHash__("sha256").update(bytes).digest("hex") !== expected
 		)
 			throw new Error(`SHA-256 verification failed for ${filename}`);
 	}
@@ -7938,9 +7910,9 @@ class Tooling {
 			Tooling.download(`${base}/goss_${version.slice(1)}_SHA256SUMS`),
 		]);
 		Tooling.verify(binary, sums.toString(), archive);
-		const directory = external_node_path_namespaceObject.join(state.directory, "tools");
-		const tarball = external_node_path_namespaceObject.join(directory, archive);
-		(0,external_node_fs_namespaceObject.writeFileSync)(tarball, binary, { mode: 0o600 });
+		const directory = __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(state.directory, "tools");
+		const tarball = __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, archive);
+		__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_writeFileSync__(tarball, binary, { mode: 0o600 });
 		await command.run("tar", [
 			"--extract",
 			"--gzip",
@@ -7953,12 +7925,12 @@ class Tooling {
 			"goss",
 		]);
 		// The tested image's user must be able to execute the read-only bind mount.
-		(0,external_node_fs_namespaceObject.chmodSync)(external_node_path_namespaceObject.join(directory, "goss"), 0o755);
+		__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_chmodSync__(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "goss"), 0o755);
 		return directory;
 	}
 }
 
-;// CONCATENATED MODULE: ./src/GossTest.js
+;// ./src/GossTest.js
 
 
 
@@ -7972,7 +7944,7 @@ class GossTest {
 	}
 	async run(command) {
 		const { state } = this.runtime;
-		const directory = external_node_path_namespaceObject.join(state.directory, "tools");
+		const directory = __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(state.directory, "tools");
 		await this.runtime.run(
 			command,
 			[
@@ -7985,7 +7957,7 @@ class GossTest {
 				"--platform",
 				state.platform,
 				"--volume",
-				`${external_node_path_namespaceObject.join(directory, "goss")}:/goss-bin:ro`,
+				`${__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "goss")}:/goss-bin:ro`,
 				"--volume",
 				`${state.workingDirectory}:/goss:ro`,
 				"--entrypoint",
@@ -8002,7 +7974,7 @@ class GossTest {
 	}
 }
 
-;// CONCATENATED MODULE: ./src/OwnedResources.js
+;// ./src/OwnedResources.js
 
 
 
@@ -8035,7 +8007,7 @@ class OwnedResources {
 					.filter(Boolean);
 			for (const id of await found("container")) {
 				await this.runtime.run(command, ["logs", id], {
-					log: external_node_path_namespaceObject.join(state.directory, "diagnostics", `${id}.log`),
+					log: __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(state.directory, "diagnostics", `${id}.log`),
 					allowFailure: true,
 				});
 				const removed = await this.runtime.run(
@@ -8060,7 +8032,7 @@ class OwnedResources {
 	}
 }
 
-;// CONCATENATED MODULE: ./src/TestcontainersTest.js
+;// ./src/TestcontainersTest.js
 
 
 
@@ -8081,10 +8053,10 @@ class TestcontainersTest {
 	async run(command) {
 		const { state } = this.runtime;
 		const tooling = this.tooling;
-		const bootstrap = external_node_path_namespaceObject.join(state.directory, "tools", "session.mjs");
+		const bootstrap = __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(state.directory, "tools", "session.mjs");
 		// Use the runner's public Testcontainers API. Each worker gets an exclusive
 		// resource session, even when upstream reuses another invocation's Ryuk.
-		(0,external_node_fs_namespaceObject.writeFileSync)(
+		__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_writeFileSync__(
 			bootstrap,
 			`import { createRequire } from 'node:module';
 const require = createRequire('/workspace/package.json');
@@ -8110,7 +8082,7 @@ reaper.sessionId = process.env.CI_CONTAINER_TEST_SESSION;
 			"--volume",
 			`${state.workingDirectory}:/workspace/image`,
 			"--volume",
-			`${external_node_path_namespaceObject.join(state.directory, "reports")}:/reports`,
+			`${__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(state.directory, "reports")}:/reports`,
 			"--volume",
 			`${bootstrap}:/ci/session.mjs:ro`,
 		];
@@ -8140,7 +8112,7 @@ reaper.sessionId = process.env.CI_CONTAINER_TEST_SESSION;
 	}
 }
 
-;// CONCATENATED MODULE: ./src/ContainerTest.js
+;// ./src/ContainerTest.js
 
 
 
@@ -8164,10 +8136,10 @@ class ContainerTest {
 	}
 
 	static load(file) {
-		const state = JSON.parse((0,external_node_fs_namespaceObject.readFileSync)(file, "utf8"));
+		const state = JSON.parse(__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_readFileSync__(file, "utf8"));
 		if (
 			!/^[a-f0-9-]{36}$/.test(state.id) ||
-			external_node_path_namespaceObject.join(state.directory, "state.json") !== external_node_path_namespaceObject.resolve(file)
+			__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(state.directory, "state.json") !== __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.resolve(file)
 		)
 			throw new Error("Invalid container test state.");
 		return new ContainerTest(state);
@@ -8175,8 +8147,8 @@ class ContainerTest {
 
 	save() {
 		const { state } = this;
-		(0,external_node_fs_namespaceObject.writeFileSync)(
-			external_node_path_namespaceObject.join(state.directory, "state.json"),
+		__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_writeFileSync__(
+			__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(state.directory, "state.json"),
 			JSON.stringify(state),
 			{ mode: 0o600 },
 		);
@@ -8209,7 +8181,7 @@ class ContainerTest {
 			state.executed = true;
 		} catch (error) {
 			failure = error;
-			(0,external_node_fs_namespaceObject.appendFileSync)(state.log, `\n${error.message}\n`);
+			__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_appendFileSync__(state.log, `\n${error.message}\n`);
 		} finally {
 			try {
 				await new OwnedResources(this.runtime).remove();
@@ -8233,23 +8205,18 @@ class ContainerTest {
 	async finish() {
 		const { state } = this;
 		await new OwnedResources(this.runtime).remove();
-		(0,external_node_fs_namespaceObject.rmSync)(external_node_path_namespaceObject.join(state.directory, "tools"), {
+		__WEBPACK_EXTERNAL_MODULE_node_fs_75ed2103_rmSync__(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(state.directory, "tools"), {
 			recursive: true,
 			force: true,
 		});
 	}
 }
 
-;// CONCATENATED MODULE: ./src/index.js
+;// ./src/index.js
 
 
 
 
 
 
-var __webpack_exports__Configuration = __webpack_exports__.Vk;
-var __webpack_exports__ContainerReports = __webpack_exports__.d5;
-var __webpack_exports__ContainerTest = __webpack_exports__.MT;
-var __webpack_exports__Reports = __webpack_exports__.eM;
-var __webpack_exports__Tooling = __webpack_exports__.di;
-export { __webpack_exports__Configuration as Configuration, __webpack_exports__ContainerReports as ContainerReports, __webpack_exports__ContainerTest as ContainerTest, __webpack_exports__Reports as Reports, __webpack_exports__Tooling as Tooling };
+export { Configuration, ContainerReports, ContainerTest, Reports, Tooling };
