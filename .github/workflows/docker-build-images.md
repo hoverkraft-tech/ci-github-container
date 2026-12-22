@@ -77,7 +77,7 @@ on:
 permissions: {}
 jobs:
   docker-build-images:
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-build-images.yml@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-build-images.yml@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
     permissions:
       attestations: write
       contents: read

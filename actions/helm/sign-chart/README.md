@@ -46,7 +46,7 @@ For other OCI registries, provide credentials with write access using the regist
 ## Usage
 
 ````yaml
-- uses: hoverkraft-tech/ci-github-container/actions/helm/sign-chart@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
+- uses: hoverkraft-tech/ci-github-container/actions/helm/sign-chart@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
   with:
     # Charts to sign.
     # Can be a single chart or a list of charts separated by commas or newlines or spaces.

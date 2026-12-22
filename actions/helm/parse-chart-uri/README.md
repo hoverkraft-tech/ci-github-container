@@ -42,7 +42,7 @@ The output will be:
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/helm/parse-chart-uri@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
+- uses: hoverkraft-tech/ci-github-container/actions/helm/parse-chart-uri@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
   with:
     # Chart URI to parse.
     # This input is required.

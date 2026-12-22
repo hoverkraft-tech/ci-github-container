@@ -35,7 +35,7 @@ Published releases return released; unchanged plans return no-changes. No chart 
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/helm/prepare-release@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
+- uses: hoverkraft-tech/ci-github-container/actions/helm/prepare-release@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
   with:
     # Repository-relative directory containing the root Chart.yaml
     # This input is required.
