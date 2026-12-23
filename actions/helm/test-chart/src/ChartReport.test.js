@@ -51,8 +51,8 @@ describe("ChartReport", () => {
 		run(
 			["test", "example"],
 			[
-				{ events: ["test"], last_run: {} },
-				{ events: ["test"], last_run: { phase: "Running" } },
+				{ kind: "Pod", events: ["test"], last_run: {} },
+				{ kind: "Job", events: ["test"], last_run: { phase: "Running" } },
 			],
 		);
 		const result = report.prepare({ chart: "example" });
@@ -94,7 +94,11 @@ describe("ChartReport", () => {
 			if (failed) hook.last_run.phase = "Failed";
 			run(
 				["test", "example"],
-				[hook, { ...hook, events: ["post-install"] }],
+				[
+					{ ...hook, kind: "NetworkPolicy" },
+					{ ...hook, kind: failed ? "Job" : "Pod" },
+					{ ...hook, kind: "Job", events: ["post-install"] },
+				],
 				failed ? 7 : 0,
 			);
 		}

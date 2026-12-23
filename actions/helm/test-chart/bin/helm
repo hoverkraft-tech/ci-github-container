@@ -41,7 +41,8 @@ if (command === "test") {
 	}
 	const hooks = (releaseStatus.hooks ?? [])
 		.filter(
-			({ events, last_run }) =>
+			({ kind, events, last_run }) =>
+				(kind === "Pod" || kind === "Job") &&
 				events.includes("test") &&
 				["Succeeded", "Failed"].includes(last_run?.phase),
 		)

@@ -5,7 +5,8 @@ description: |
   Verify its expected SHA-256 before cluster creation and keep the archive unchanged.
   Uses chart-testing for packaged ci/*-values.yaml scenarios, readiness, Helm tests,
   diagnostics and release cleanup. Test-only values and registry credentials are overlays.
-  Reports installation outcomes by scenario and counts only executed Helm test hooks.
+  Reports installations by scenario. Only completed Pod and Job test hooks count as tests.
+  Supporting resources such as NetworkPolicies do not add to the test count.
   The calling workflow can publish these results with Common's publish-ci-reports workflow.
   Ensures Helm and chart-testing are available, reusing existing installations.
   Checkout belongs to the caller. Source selection and dependency builds belong before Prepare.
