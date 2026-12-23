@@ -433,7 +433,7 @@ jobs:
       issues: read
       packages: write
     steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/checkout@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+      - uses: hoverkraft-tech/ci-github-common/actions/checkout@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         with:
           lfs: ${{ inputs.lfs }}
 
@@ -511,7 +511,7 @@ jobs:
 
       # FIXME: Set built images infos in file to be uploaded as artifacts, because github action does not handle job outputs for matrix
       # https://github.com/orgs/community/discussions/26639
-      - uses: hoverkraft-tech/ci-github-common/actions/set-matrix-output@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+      - uses: hoverkraft-tech/ci-github-common/actions/set-matrix-output@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         with:
           artifact-name: ${{ needs.prepare-variables.outputs.artifact-name }}
           value: ${{ steps.build.outputs.built-image }}
@@ -529,7 +529,7 @@ jobs:
       built-images: ${{ steps.create-images-manifests.outputs.built-images }}
     steps:
       - id: get-matrix-outputs
-        uses: hoverkraft-tech/ci-github-common/actions/get-matrix-outputs@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/get-matrix-outputs@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         with:
           artifact-name: ${{ needs.prepare-variables.outputs.artifact-name }}
 

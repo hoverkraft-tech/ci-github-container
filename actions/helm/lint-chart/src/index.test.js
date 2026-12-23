@@ -238,11 +238,13 @@ describe("helm/lint-chart", () => {
 	it("render failures retain diagnostics without logging rendered Secrets", async (t) => {
 		// Arrange
 		const f = fixture(t);
+		const diagnostics = [];
 
 		// Act and assert
 		await assert.rejects(
 			lintChart({
 				...f,
+				onDiagnostic: (diagnostic) => diagnostics.push(diagnostic),
 				exec: {
 					async exec() {},
 					async getExecOutput(_program, _args, options) {
@@ -250,7 +252,8 @@ describe("helm/lint-chart", () => {
 						return {
 							exitCode: 1,
 							stdout: "private-rendered-secret",
-							stderr: "required fixture value",
+							stderr:
+								"execution error at (app/templates/job.yaml:3:5): required fixture value",
 						};
 					},
 				},
@@ -261,6 +264,13 @@ describe("helm/lint-chart", () => {
 				return true;
 			},
 		);
+		assert.deepEqual(diagnostics, [
+			{
+				severity: "ERROR",
+				message:
+					"Render chart with default values failed at app/templates/job.yaml:3:5. See the chart lint log.",
+			},
+		]);
 		assert.deepEqual(fs.readdirSync(f.workingDirectory), []);
 	});
 

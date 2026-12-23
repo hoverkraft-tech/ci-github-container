@@ -8732,6 +8732,7 @@ function fingerprint(directory) {
 
 async function lintChart({
 	exec,
+	onDiagnostic,
 	archive,
 	expectedChecksum,
 	workingDirectory,
@@ -8756,6 +8757,7 @@ async function lintChart({
 	// ct splits extra Helm arguments on whitespace. Relative staging paths keep
 	// caller paths with spaces usable without altering the original chart or values.
 	const directory = external_node_fs_namespaceObject["default"].mkdtempSync(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(cwd, ".helm-lint-"));
+	let phase = "Stage chart";
 	try {
 		const snapshot = __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "archive.tgz");
 		external_node_fs_namespaceObject["default"].writeFileSync(snapshot, bytes);
@@ -8795,6 +8797,7 @@ async function lintChart({
 				);
 			}
 		};
+		phase = "Chart-testing lint";
 		await exec.exec(
 			"ct",
 			[
@@ -8833,6 +8836,7 @@ async function lintChart({
 				(arg) => arg && !/^--(strict|quiet|with-subcharts)(=.*)?$/.test(arg),
 			);
 		for (const valuesFile of scenarios) {
+			phase = `Render chart with ${valuesFile ? __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.basename(valuesFile) : "default values"}`;
 			const result = await exec.getExecOutput(
 				"helm",
 				[
@@ -8854,6 +8858,14 @@ async function lintChart({
 			}
 		}
 		verifyUnchanged();
+	} catch (error) {
+		// Template errors can contain private values. Only publish the source coordinate.
+		const location = error.message.match(/\(([\w./-]+:\d+(?::\d+)?)\)/)?.[1];
+		onDiagnostic?.({
+			severity: "ERROR",
+			message: `${phase} failed${location ? ` at ${location}` : ""}. See the chart lint log.`,
+		});
+		throw error;
 	} finally {
 		external_node_fs_namespaceObject["default"].rmSync(directory, { recursive: true, force: true });
 	}

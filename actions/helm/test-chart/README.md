@@ -28,6 +28,8 @@ Install one prepared Helm chart in a fresh kind cluster and run its Helm tests.
 Verify its expected SHA-256 before cluster creation and keep the archive unchanged.
 Uses chart-testing for packaged ci/*-values.yaml scenarios, readiness, Helm tests,
 diagnostics and release cleanup. Test-only values and registry credentials are overlays.
+Reports installation outcomes by scenario and counts only executed Helm test hooks.
+The calling workflow can publish these results with Common's publish-ci-reports workflow.
 Ensures Helm and chart-testing are available, reusing existing installations.
 Checkout belongs to the caller. Source selection and dependency builds belong before Prepare.
 The action owns its unique kind cluster and isolated chart extraction. Temporary
@@ -69,6 +71,13 @@ and values-files. Release and reusable-workflow composition are separate phases.
 <!-- secrets:start -->
 <!-- secrets:end -->
 <!-- outputs:start -->
+
+## Outputs
+
+| **Output**               | **Description**                                                            |
+| ------------------------ | -------------------------------------------------------------------------- |
+| **`report-artifact-id`** | CI report artifact ID for this chart, independent of the prepared archive. |
+
 <!-- outputs:end -->
 <!-- examples:start -->
 <!-- examples:end -->

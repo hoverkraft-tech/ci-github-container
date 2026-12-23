@@ -153,12 +153,20 @@ jobs:
             first values.yaml
             last values.yaml
 
+      - name: Arrange - Read the template failure report
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        with:
+          artifact-ids: ${{ steps.template.outputs.report-artifact-id }}
+          path: ${{ steps.arrange.outputs.directory }}/diagnostics
+
       - name: Assert - Validation results, archive identity and cleanup
         if: ${{ !cancelled() && steps.arrange.outcome == 'success' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           ARTIFACTS: ${{ steps.arrange.outputs.artifacts }}
           WORKING_DIRECTORY: ${{ steps.arrange.outputs.working-directory }}
+          VALID_REPORT: ${{ steps.valid.outputs.report-artifact-id }}
+          DIAGNOSTICS: ${{ steps.arrange.outputs.directory }}/diagnostics
           OUTCOMES: |
             {
               "valid": "${{ steps.valid.outcome }}",
@@ -176,6 +184,12 @@ jobs:
             const path = require('node:path');
             assert.equal(process.env.CT_CONFIG_DIR, path.join(path.dirname(process.env.WORKING_DIRECTORY), 'caller-ct-config'));
             const outcomes = JSON.parse(process.env.OUTCOMES);
+            assert.match(process.env.VALID_REPORT, /^\d+$/);
+            const report = JSON.parse(fs.readFileSync(path.join(process.env.DIAGNOSTICS, 'report.json')));
+            assert.equal(report.outcome, 'failure');
+            assert.deepEqual(report.errors, []);
+            assert.equal(report.reports[0].kind, 'lint');
+            assert.equal(report.reports[0].failed, true);
             for (const scenario of ['valid', 'overlays']) {
               assert.equal(outcomes[scenario], 'success', `${scenario} must pass validation`);
             }
@@ -190,6 +204,13 @@ jobs:
               [],
               'Every invocation must remove its temporary validation files',
             );
+
+      - name: Cleanup - Discard verified negative lint fixtures
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        with:
+          artifact-ids: >-
+            ${{ format('{0},{1},{2},{3}', steps.metadata.outputs.report-artifact-id, steps.yaml.outputs.report-artifact-id,
+            steps.schema.outputs.report-artifact-id, steps.template.outputs.report-artifact-id) }}
 
       - name: Cleanup - Clean test fixtures and prepared archive
         if: ${{ always() }}

@@ -81,6 +81,7 @@ jobs:
             const standalone = '.cache/agent-work/test-chart';
             fs.mkdirSync(standalone, { recursive: true });
             fs.copyFileSync('actions/helm/test-chart/action.yml', path.join(standalone, 'action.yml'));
+            fs.cpSync('actions/helm/test-chart/bin', path.join(standalone, 'bin'), { recursive: true });
             fs.cpSync('actions/helm/test-chart/dist', path.join(standalone, 'dist'), { recursive: true });
 
       - name: Act - Reject checksum mismatch before cluster creation
@@ -110,6 +111,12 @@ jobs:
           oci-registry-username: ${{ github.repository_owner }}
           oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Arrange - Read the chart test report
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        with:
+          artifact-ids: ${{ steps.test-chart.outputs.report-artifact-id }}
+          path: ${{ steps.arrange.outputs.directory }}/reports
+
       - name: Assert - Artifact identity, outcomes and temporary cleanup
         if: ${{ !cancelled() && steps.arrange.outcome == 'success' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -119,6 +126,7 @@ jobs:
           WORKING_DIRECTORY: ${{ steps.arrange.outputs.working-directory }}
           MISMATCH_OUTCOME: ${{ steps.mismatch.outcome }}
           TEST_OUTCOME: ${{ steps.test-chart.outcome }}
+          REPORT_FILE: ${{ steps.arrange.outputs.directory }}/reports/report.json
         with:
           script: |
             const assert = require('node:assert/strict');
@@ -126,6 +134,16 @@ jobs:
             const { createHash } = require('node:crypto');
             assert.equal(process.env.MISMATCH_OUTCOME, 'failure');
             assert.equal(process.env.TEST_OUTCOME, 'success');
+            const report = JSON.parse(fs.readFileSync(process.env.REPORT_FILE));
+            assert.deepEqual(report.errors, []);
+            assert.equal(report.subject.installations.length, 1);
+            const [installation] = report.subject.installations;
+            assert.equal(installation.scenario, 'empty-values.yaml');
+            assert.equal(installation.installed, true);
+            assert.equal(report.reports[0].kind, 'test');
+            assert.equal(report.reports[0].summary.tests, installation.hooks);
+            assert.ok(report.reports[0].summary.passed > 0);
+            assert.equal(report.reports[0].summary.failed, 0);
             assert.equal(createHash('sha256').update(fs.readFileSync(process.env.ARCHIVE)).digest('hex'), process.env.CHECKSUM);
             assert.deepEqual(fs.readdirSync(process.env.WORKING_DIRECTORY).sort(), ['ct.yaml', 'first values.yaml', 'last values.yaml']);
 

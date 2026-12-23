@@ -13,6 +13,8 @@ description: |
   the caller retains the original archive. Custom commands must leave validation inputs unchanged.
   This explicitly selected chart follows ct --charts semantics: source change detection
   and version-increment policy belong to source selection before preparation.
+  Retains the lint outcome and failure location for Common's publish-ci-reports workflow.
+  Detailed tool output stays in the job log.
 author: hoverkraft
 branding:
   icon: check-circle
@@ -46,6 +48,11 @@ inputs:
       Use the same files when testing the archive.
     required: false
 
+outputs:
+  report-artifact-id:
+    description: CI report artifact ID for this lint check.
+    value: ${{ steps.reports.outputs.artifact-id }}
+
 runs:
   using: "composite"
   steps:
@@ -55,6 +62,7 @@ runs:
         chart-testing: "true"
 
     - name: Lint prepared chart
+      id: lint
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -65,14 +73,43 @@ runs:
         VALUES_FILES: ${{ inputs.values-files }}
       with:
         script: |
-          const { join } = require('node:path');
+          const { basename, join } = require('node:path');
           const { pathToFileURL } = require('node:url');
           const { lintChart } = await import(pathToFileURL(join(process.env.ACTION_PATH, 'dist/index.js')));
+          core.setOutput('archive', basename(process.env.ARCHIVE));
           await lintChart({
             exec,
+            onDiagnostic: diagnostic => {
+              const fs = require('node:fs');
+              const directory = fs.mkdtempSync(join(process.env.RUNNER_TEMP, 'chart-lint-'));
+              core.setOutput('directory', directory);
+              fs.writeFileSync(join(directory, 'helm.rdjson'), JSON.stringify({source: {name: 'Helm'}, diagnostics: [diagnostic]}));
+            },
             archive: process.env.ARCHIVE,
             expectedChecksum: process.env.CHECKSUM,
             workingDirectory: process.env.WORKING_DIRECTORY,
             config: process.env.CONFIG,
             valuesFiles: process.env.VALUES_FILES,
           });
+
+    - name: Retain chart lint result
+      id: reports
+      if: ${{ !cancelled() && steps.lint.outcome != 'skipped' }}
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+      with:
+        outcome: ${{ steps.lint.outcome }}
+        directory: ${{ steps.lint.outputs.directory }}
+        definition: |
+          {
+            "name": "Helm lint",
+            "variant": {"archive": ${{ toJSON(steps.lint.outputs.archive) }}},
+            "reports": [{"kind": "lint", "optional": true}]
+          }
+
+    - name: Clean lint diagnostics
+      if: ${{ always() && steps.lint.outputs.directory != '' }}
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        DIRECTORY: ${{ steps.lint.outputs.directory }}
+      with:
+        script: await io.rmRF(process.env.DIRECTORY);
