@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+// Only ct install sees this executable. Read test results before ct uninstalls
+// the release. Never persist Helm's full status, which includes deployment values.
+import { spawnSync } from "node:child_process";
+import { appendFileSync } from "node:fs";
+import { basename, join } from "node:path";
+
+const args = process.argv.slice(2);
+const [command, release, chart] = args;
+const { HELM_EXECUTABLE, CHART_EVENTS, TEST_NAMESPACE } = process.env;
+const { status, error } = spawnSync(HELM_EXECUTABLE, args, {
+	stdio: "inherit",
+});
+if (error) throw error;
+process.exitCode = status ?? 1;
+
+function record(event) {
+	appendFileSync(CHART_EVENTS, `${JSON.stringify(event)}\n`);
+}
+
+if (command === "install") {
+	const values = args.find((_, index) => args[index - 1] === "--values");
+	const scenario = values?.startsWith(join(chart, "ci/"))
+		? basename(values)
+		: "defaults";
+	record({ scenario, installed: status === 0 });
+}
+
+if (command === "test") {
+	const result = spawnSync(
+		HELM_EXECUTABLE,
+		["status", release, "--namespace", TEST_NAMESPACE, "--output", "json"],
+		{ encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
+	);
+	if (result.status !== 0) throw new Error("Cannot read Helm test results.");
+	let releaseStatus;
+	try {
+		releaseStatus = JSON.parse(result.stdout);
+	} catch {
+		throw new Error("Helm returned invalid status JSON.");
+	}
+	const hooks = (releaseStatus.hooks ?? [])
+		.filter(
+			({ events, last_run }) =>
+				events.includes("test") &&
+				["Succeeded", "Failed"].includes(last_run?.phase),
+		)
+		.map(({ name, last_run: run }) => ({ name, run }));
+	record({ hooks });
+}

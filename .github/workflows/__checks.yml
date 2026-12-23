@@ -51,7 +51,7 @@ jobs:
   distributions:
     needs: continuous-integration
     if: ${{ !cancelled() }}
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/action-distributions.yml@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/action-distributions.yml@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
     permissions:
       actions: read
       contents: read
@@ -59,7 +59,7 @@ jobs:
 
   lint:
     name: linter
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
     permissions:
       actions: read
       contents: read

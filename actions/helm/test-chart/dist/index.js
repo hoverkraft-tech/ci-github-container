@@ -8663,7 +8663,96 @@ var Ci=Object.defineProperty;var Di=(i,e)=>{for(var t in e)Ci(i,t,{get:e[t],enum
 
 // EXTERNAL MODULE: ./node_modules/yaml/dist/index.js
 var dist = __nccwpck_require__(8815);
+;// ./src/ChartReport.js
+
+
+
+/** Installations are checks. Only executed Helm test hooks count as tests. */
+class ChartReport {
+	constructor(directory) {
+		this.directory = directory;
+		this.events = __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "events");
+	}
+
+	environment(actionPath, helm, namespace) {
+		return {
+			PATH: [
+				__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(actionPath, "bin"),
+				__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.dirname(process.execPath),
+				process.env.PATH,
+			].join(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.delimiter),
+			HELM_EXECUTABLE: helm,
+			TEST_NAMESPACE: namespace,
+			CHART_EVENTS: this.events,
+		};
+	}
+
+	prepare(variant) {
+		const installations = [];
+		const tests = [];
+		const events = external_node_fs_namespaceObject["default"].existsSync(this.events)
+			? external_node_fs_namespaceObject["default"].readFileSync(this.events, "utf8")
+			: "";
+		for (const line of events.split("\n").filter(Boolean)) {
+			const { scenario, installed, hooks } = JSON.parse(line);
+			if (scenario) {
+				installations.push({ scenario, installed });
+				continue;
+			}
+			const installation = installations.at(-1);
+			installation.hooks = hooks.length;
+			for (const hook of hooks)
+				tests.push(ChartReport.test(installation.scenario, hook));
+		}
+		if (tests.length) this.writeTests(tests);
+		return {
+			name: "Helm install and test",
+			variant,
+			subject: { kind: "chart", name: variant.chart, installations },
+			reports: [{ kind: "test", optional: !tests.length }],
+		};
+	}
+
+	static test(scenario, { name, run }) {
+		const start = Date.parse(run.started_at);
+		const stop = Date.parse(run.completed_at);
+		return {
+			name,
+			suite: [scenario],
+			status: run.phase === "Succeeded" ? "passed" : "failed",
+			start,
+			stop,
+			duration: stop - start,
+		};
+	}
+
+	writeTests(tests) {
+		const passed = tests.filter((test) => test.status === "passed").length;
+		const summary = {
+			tests: tests.length,
+			passed,
+			failed: tests.length - passed,
+			skipped: 0,
+			pending: 0,
+			other: 0,
+			start: Math.min(...tests.map((test) => test.start)),
+			stop: Math.max(...tests.map((test) => test.stop)),
+		};
+		const report = {
+			reportFormat: "CTRF",
+			specVersion: "0.3.0",
+			results: { tool: { name: "Helm" }, summary, tests },
+		};
+		external_node_fs_namespaceObject["default"].writeFileSync(
+			__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(this.directory, "helm.json"),
+			JSON.stringify(report),
+		);
+	}
+}
+
 ;// ./src/index.js
+
+
 
 
 
@@ -8813,6 +8902,13 @@ function stageChart({
 		external_node_fs_namespaceObject["default"].writeFileSync(__WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(directory, "state.json"), JSON.stringify(state));
 		return {
 			directory,
+			variant: {
+				chart: __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.basename(chart),
+				scenarios:
+					[...external_node_fs_namespaceObject["default"].globSync("*-values.yaml", { cwd: __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(chart, "ci") })]
+						.sort()
+						.join(", ") || "defaults",
+			},
 			namespace: testNamespace,
 			clusterName,
 			kubeconfig: state.kubeconfig,
@@ -8837,6 +8933,7 @@ function verifyInputs(state) {
 async function installChart({
 	exec,
 	directory,
+	reportEnvironment,
 	helmSet = "",
 	registry = "",
 	username = "",
@@ -8913,7 +9010,7 @@ async function installChart({
 				"--helm-extra-set-args",
 				extraSetArgs.join(" ").trim(),
 			],
-			options,
+			{ ...options, env: { ...options.env, ...reportEnvironment } },
 		);
 		verifyInputs(state);
 	} finally {
@@ -8923,4 +9020,4 @@ async function installChart({
 
 
 
-export { installChart, stageChart };
+export { ChartReport, installChart, stageChart };

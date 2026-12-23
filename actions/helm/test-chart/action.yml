@@ -5,6 +5,8 @@ description: |
   Verify its expected SHA-256 before cluster creation and keep the archive unchanged.
   Uses chart-testing for packaged ci/*-values.yaml scenarios, readiness, Helm tests,
   diagnostics and release cleanup. Test-only values and registry credentials are overlays.
+  Reports installation outcomes by scenario and counts only executed Helm test hooks.
+  The calling workflow can publish these results with Common's publish-ci-reports workflow.
   Ensures Helm and chart-testing are available, reusing existing installations.
   Checkout belongs to the caller. Source selection and dependency builds belong before Prepare.
   The action owns its unique kind cluster and isolated chart extraction. Temporary
@@ -72,6 +74,11 @@ inputs:
       See https://github.com/docker/login-action#usage.
     default: ${{ github.token }}
     required: false
+outputs:
+  report-artifact-id:
+    description: CI report artifact ID for this chart, independent of the prepared archive.
+    value: ${{ steps.reports.outputs.artifact-id }}
+
 runs:
   using: "composite"
   steps:
@@ -100,6 +107,8 @@ runs:
             namespace: process.env.NAMESPACE,
           });
           core.setOutput('directory', chart.directory);
+          core.setOutput('variant', chart.variant);
+          core.setOutput('namespace', chart.namespace);
           core.setOutput('cluster-name', chart.clusterName);
           core.setOutput('kubeconfig', chart.kubeconfig);
 
@@ -116,10 +125,13 @@ runs:
         kubeconfig: ${{ steps.chart.outputs.kubeconfig }}
 
     - name: Install and test prepared chart
+      id: install
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
         ACTION_PATH: ${{ github.action_path }}
         DIRECTORY: ${{ steps.chart.outputs.directory }}
+        VARIANT: ${{ steps.chart.outputs.variant }}
+        NAMESPACE: ${{ steps.chart.outputs.namespace }}
         HELM_SET: ${{ inputs.helm-set }}
         OCI_REGISTRY: ${{ inputs.oci-registry }}
         OCI_REGISTRY_USERNAME: ${{ inputs.oci-registry-username }}
@@ -128,21 +140,45 @@ runs:
         script: |
           const { join } = require('node:path');
           const { pathToFileURL } = require('node:url');
-          const { installChart } = await import(pathToFileURL(join(process.env.ACTION_PATH, 'dist/index.js')));
-          await installChart({
-            exec,
-            directory: process.env.DIRECTORY,
-            helmSet: process.env.HELM_SET,
-            registry: process.env.OCI_REGISTRY,
-            username: process.env.OCI_REGISTRY_USERNAME,
-            password: process.env.OCI_REGISTRY_PASSWORD,
-          });
+          const { ChartReport, installChart } = await import(pathToFileURL(join(process.env.ACTION_PATH, 'dist/index.js')));
+          const report = new ChartReport(require('node:fs').mkdtempSync(join(process.env.RUNNER_TEMP, 'chart-reports-')));
+          core.setOutput('report-directory', report.directory);
+          let definition;
+          try {
+            await installChart({
+              exec,
+              directory: process.env.DIRECTORY,
+              reportEnvironment: report.environment(process.env.ACTION_PATH, await io.which('helm', true), process.env.NAMESPACE),
+              helmSet: process.env.HELM_SET,
+              registry: process.env.OCI_REGISTRY,
+              username: process.env.OCI_REGISTRY_USERNAME,
+              password: process.env.OCI_REGISTRY_PASSWORD,
+            });
+          } finally {
+            definition = report.prepare(JSON.parse(process.env.VARIANT));
+            core.setOutput('definition', definition);
+          }
+          const { installations } = definition.subject;
+          if (!installations.length || installations.some(install => install.hooks === undefined)) {
+            core.setFailed('Chart-testing finished without a complete Helm result.');
+          }
+
+    - name: Retain chart installation and hook results
+      id: reports
+      if: ${{ !cancelled() && steps.install.outputs.definition != '' }}
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+      with:
+        directory: ${{ steps.install.outputs.report-directory }}
+        definition: ${{ steps.install.outputs.definition }}
+        outcome: ${{ steps.install.outcome }}
 
     - name: Clean test inputs
       if: ${{ always() && steps.chart.outputs.directory != '' }}
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
         DIRECTORY: ${{ steps.chart.outputs.directory }}
+        REPORT_DIRECTORY: ${{ steps.install.outputs.report-directory }}
       with:
         script: |
-          require('node:fs').rmSync(process.env.DIRECTORY, { recursive: true, force: true });
+          await io.rmRF(process.env.DIRECTORY);
+          if (process.env.REPORT_DIRECTORY) await io.rmRF(process.env.REPORT_DIRECTORY);

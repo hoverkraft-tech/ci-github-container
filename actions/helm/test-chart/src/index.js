@@ -4,6 +4,8 @@ import path from "node:path";
 import { extractSync } from "tar";
 import yaml from "yaml";
 
+export { ChartReport } from "./ChartReport.js";
+
 const digest = (file) =>
 	createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 const lines = (value) =>
@@ -148,6 +150,13 @@ function stageChart({
 		fs.writeFileSync(path.join(directory, "state.json"), JSON.stringify(state));
 		return {
 			directory,
+			variant: {
+				chart: path.basename(chart),
+				scenarios:
+					[...fs.globSync("*-values.yaml", { cwd: path.join(chart, "ci") })]
+						.sort()
+						.join(", ") || "defaults",
+			},
 			namespace: testNamespace,
 			clusterName,
 			kubeconfig: state.kubeconfig,
@@ -172,6 +181,7 @@ function verifyInputs(state) {
 async function installChart({
 	exec,
 	directory,
+	reportEnvironment,
 	helmSet = "",
 	registry = "",
 	username = "",
@@ -248,7 +258,7 @@ async function installChart({
 				"--helm-extra-set-args",
 				extraSetArgs.join(" ").trim(),
 			],
-			options,
+			{ ...options, env: { ...options.env, ...reportEnvironment } },
 		);
 		verifyInputs(state);
 	} finally {
