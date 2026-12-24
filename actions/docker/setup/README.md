@@ -32,7 +32,7 @@ Shared action to configure Docker tooling and OCI registry authentication.
 ## Usage
 
 ````yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/setup@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
+- uses: hoverkraft-tech/ci-github-container/actions/docker/setup@d8e79aa23daa46dc52ed5e0e708627836ff6e6ed # 5.1.0
   with:
     # OCI registry configuration used to pull, push and cache images.
     # Set empty to configure Docker tooling without registry authentication.
