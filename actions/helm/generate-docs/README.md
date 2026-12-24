@@ -42,7 +42,7 @@ See [the bundling decision](../../../docs/adr/0011-skip-unchanged-helm-documenta
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/helm/generate-docs@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
+- uses: hoverkraft-tech/ci-github-container/actions/helm/generate-docs@d8e79aa23daa46dc52ed5e0e708627836ff6e6ed # 5.1.0
   with:
     # Working directory
     # Default: `${{ github.workspace }}`
