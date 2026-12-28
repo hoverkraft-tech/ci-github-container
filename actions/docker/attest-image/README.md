@@ -75,7 +75,7 @@ permissions:
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/attest-image@d8e79aa23daa46dc52ed5e0e708627836ff6e6ed # 5.1.0
+- uses: hoverkraft-tech/ci-github-container/actions/docker/attest-image@39030099078d74b4047d6e23a171836a13c0c2dc # 5.1.1
   with:
     # Image to attest.
     # It must be identified by an immutable digest reference in the format `registry/name:tag@digest`.
@@ -164,7 +164,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:main@${{ steps.build.outputs.digest }}
 
       # 3. Attest build provenance (GitHub-native attestation)
-      - uses: hoverkraft-tech/ci-github-container/actions/docker/attest-image@d8e79aa23daa46dc52ed5e0e708627836ff6e6ed # 5.1.0
+      - uses: hoverkraft-tech/ci-github-container/actions/docker/attest-image@39030099078d74b4047d6e23a171836a13c0c2dc # 5.1.1
         with:
           image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:main@${{ steps.build.outputs.digest }}
 ```

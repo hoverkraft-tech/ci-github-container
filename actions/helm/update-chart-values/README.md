@@ -35,7 +35,7 @@ Updates Helm chart values files before release.
 ## Usage
 
 ````yaml
-- uses: hoverkraft-tech/ci-github-container/actions/helm/update-chart-values@d8e79aa23daa46dc52ed5e0e708627836ff6e6ed # 5.1.0
+- uses: hoverkraft-tech/ci-github-container/actions/helm/update-chart-values@39030099078d74b4047d6e23a171836a13c0c2dc # 5.1.1
   with:
     # Path to the chart to update
     # This input is required.
