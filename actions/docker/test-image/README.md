@@ -97,7 +97,7 @@ node actions/docker/test-image/bin/test-image.mjs \
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@d8e79aa23daa46dc52ed5e0e708627836ff6e6ed # 5.1.0
+- uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@39030099078d74b4047d6e23a171836a13c0c2dc # 5.1.1
   with:
     # Fully qualified registry reference containing @sha256, or an exact local Docker sha256 image ID. Tag-only references are rejected.
     # This input is required.
