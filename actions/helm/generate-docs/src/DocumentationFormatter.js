@@ -1,13 +1,21 @@
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { TextlintKernel } from "@textlint/kernel";
+import {
+	TextlintKernel,
+	TextlintRuleSeverityLevelKeys,
+} from "@textlint/kernel";
 import { globSync } from "glob";
 import { main as markdownlint } from "markdownlint-cli2";
 import { format, getFileInfo, resolveConfig } from "prettier";
 import { TextlintConfiguration } from "./TextlintConfiguration.js";
 
 const textlintConfiguration = new TextlintConfiguration();
+
+function annotationLevel({ fatal, severity }) {
+	if (fatal || severity === TextlintRuleSeverityLevelKeys.error) return "error";
+	return severity === TextlintRuleSeverityLevelKeys.info ? "notice" : "warning";
+}
 
 export class DocumentationFormatter {
 	constructor({
@@ -63,9 +71,11 @@ export class DocumentationFormatter {
 		}
 		let errors = 0;
 		for (const result of results) {
-			await writeFile(result.filePath, result.output);
+			if (result.applyingMessages.length > 0) {
+				await writeFile(result.filePath, result.output);
+			}
 			for (const message of result.remainingMessages) {
-				const level = message.severity === 2 ? "error" : "warning";
+				const level = annotationLevel(message);
 				if (level === "error") errors++;
 				this.core[level](message.message, {
 					file: result.filePath,

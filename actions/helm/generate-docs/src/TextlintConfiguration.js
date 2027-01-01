@@ -4,11 +4,10 @@ import path from "node:path";
 import { loadConfig } from "@textlint/config-loader";
 import { TextlintKernelDescriptor } from "@textlint/kernel";
 import { registerImportHook, registerResolveHook } from "@textlint/resolver";
-import markdownModule from "@textlint/textlint-plugin-markdown";
+import markdown from "@textlint/textlint-plugin-markdown";
 import comments from "textlint-filter-rule-comments";
 import terminology from "./terminology.js";
 
-const markdown = markdownModule.default ?? markdownModule;
 const bundled = {
 	"@textlint/textlint-plugin-markdown": markdown,
 	"textlint-filter-rule-comments": comments,
@@ -53,8 +52,8 @@ export class TextlintConfiguration {
 			return new TextlintKernelDescriptor({
 				...result.config,
 				plugins: [
-					{ pluginId: "@textlint/textlint-plugin-markdown", plugin: markdown },
 					...result.config.plugins,
+					{ pluginId: "@textlint/textlint-plugin-markdown", plugin: markdown },
 				],
 				configBaseDir: path.dirname(result.configFilePath),
 			});

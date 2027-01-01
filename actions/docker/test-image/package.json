@@ -15,7 +15,7 @@
 		"node": ">=24.0.0"
 	},
 	"dependencies": {
-		"fast-xml-parser": "^5.12.1"
+		"fast-xml-parser": "^5.12.2"
 	},
 	"devDependencies": {
 		"@vercel/ncc": "0.45.1"
