@@ -180,17 +180,17 @@ runs:
           core.info(required ? 'Generate Helm documentation.' : 'Helm documentation inputs are unchanged since successful CI.');
 
     - if: ${{ steps.changes.outputs.required == 'true' && (inputs.checkout-ref != '') }}
-      uses: hoverkraft-tech/ci-github-common/actions/checkout@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+      uses: hoverkraft-tech/ci-github-common/actions/checkout@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
       with:
         ref: ${{ inputs.checkout-ref }}
 
-    - uses: losisin/helm-docs-github-action@9e0787c426fdec38be6288bb5c0559dcb388412c # v2.0.1
+    - uses: losisin/helm-docs-github-action@7a7a0734760b2e7f07d7d9670c5400c4b260291a # v2.1.0
       if: steps.changes.outputs.required == 'true'
       with:
         chart-search-root: ${{ steps.prepare-variables.outputs.working-directory }}
 
     - if: ${{ steps.changes.outputs.required == 'true' && (steps.prepare-variables.outputs.values-file) }}
-      uses: losisin/helm-values-schema-json-action@3bbbe5960e765b4e45205e6b3af45daeaec7d7f5 # v3.2.1
+      uses: losisin/helm-values-schema-json-action@7cfeccbac7065ba2c040c32ecc6b427e9e5af7be # v4.0.1
       with:
         values: ${{ steps.prepare-variables.outputs.values-file }}
         working-directory: ${{ steps.prepare-variables.outputs.working-directory }}
@@ -225,7 +225,7 @@ runs:
         permission-contents: write
         permission-pull-requests: write
 
-    - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+    - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
       if: steps.changes.outputs.required == 'true'
       id: create-and-merge-pull-request
       with:

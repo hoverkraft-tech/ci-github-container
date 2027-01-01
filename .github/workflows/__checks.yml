@@ -36,7 +36,7 @@ jobs:
             build: '{"artifact":"dist"}'
           - directory: actions/helm/test-chart
             build: '{"artifact":"dist"}'
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@f2b34f0bd47afc4708b4b47b0bf7471663b4f81c # 5.0.2
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@397d24655353464c26297c227b83c8bb4348fbbe # 6.0.0
     permissions:
       actions: read
       contents: read
@@ -51,7 +51,7 @@ jobs:
   distributions:
     needs: continuous-integration
     if: ${{ !cancelled() }}
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/action-distributions.yml@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/action-distributions.yml@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
     permissions:
       actions: read
       contents: read
@@ -59,7 +59,7 @@ jobs:
 
   lint:
     name: linter
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
     permissions:
       actions: read
       contents: read

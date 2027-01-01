@@ -48,7 +48,7 @@ runs:
         image: ${{ inputs.image }}
 
     - id: is-organization-or-user
-      uses: hoverkraft-tech/ci-github-common/actions/repository-owner-is-organization@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+      uses: hoverkraft-tech/ci-github-common/actions/repository-owner-is-organization@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
 
     - id: get-tags-to-delete
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
