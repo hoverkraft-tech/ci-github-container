@@ -167,7 +167,7 @@ runs:
     - name: Retain chart installation and hook results
       id: reports
       if: ${{ !cancelled() && steps.install.outputs.definition != '' }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
       with:
         directory: ${{ steps.install.outputs.report-directory }}
         definition: ${{ steps.install.outputs.definition }}

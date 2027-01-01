@@ -154,7 +154,7 @@ jobs:
             last values.yaml
 
       - name: Arrange - Read the template failure report
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
         with:
           artifact-ids: ${{ steps.template.outputs.report-artifact-id }}
           path: ${{ steps.arrange.outputs.directory }}/diagnostics
@@ -206,7 +206,7 @@ jobs:
             );
 
       - name: Cleanup - Discard verified negative lint fixtures
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
         with:
           artifact-ids: >-
             ${{ format('{0},{1},{2},{3}', steps.metadata.outputs.report-artifact-id, steps.yaml.outputs.report-artifact-id,
