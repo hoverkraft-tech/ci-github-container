@@ -137,22 +137,49 @@ describe("helm/generate-docs", () => {
 		assert.equal(f.read("assets.md/image.txt"), "not Markdown");
 	});
 
-	it("loads caller-owned Textlint rules and preserves unfixable errors", async (t) => {
+	it("uses configured Markdown options for caller rules and leaves unfixable files untouched", async (t) => {
 		// Arrange
 		const f = fixture(t);
+		// The punctuation before the closing ** requires CJK-friendly emphasis.
+		const readme = f.write("README.md", "# Chart\n\n**重要。**です\n");
+		fs.utimesSync(readme, 0, 0);
 		f.write(
 			"custom-rule.cjs",
 			`const report = context => ({
-		[context.Syntax.Str](node) { context.report(node, new context.RuleError('custom caller policy')); }
+		[context.Syntax.Strong](node) { context.report(node, new context.RuleError('custom caller policy')); }
 	}); module.exports = { linter: report, fixer: report };`,
 		);
-		f.write(".textlintrc", { rules: { "./custom-rule.cjs": true } });
+		f.write(".textlintrc", {
+			plugins: { "@textlint/markdown": { cjkFriendlyEmphasis: true } },
+			rules: { "./custom-rule.cjs": true },
+		});
 
 		// Act and assert
 		await assert.rejects(formatDocumentation(f.options), /unfixable errors/);
 		assert.ok(
 			f.errors.some((message) => message.includes("custom caller policy")),
 		);
+		assert.equal(fs.statSync(readme).mtimeMs, 0);
+	});
+
+	it("reports informational Textlint findings as notices without blocking formatting", async (t) => {
+		// Arrange
+		const f = fixture(t);
+		const notices = [];
+		f.options.core.notice = (message) => notices.push(message);
+		f.write(
+			"hint.cjs",
+			`const hint = ({ Syntax, report, RuleError }) => ({
+		[Syntax.Document](node) { report(node, new RuleError("style hint", { severity: "info" })); }
+	}); module.exports = { linter: hint, fixer: hint };`,
+		);
+		f.write(".textlintrc", { rules: { "./hint.cjs": true } });
+
+		// Act
+		await formatDocumentation(f.options);
+
+		// Assert
+		assert.deepEqual(notices, ["style hint"]);
 	});
 
 	it("loads caller-owned Prettier plugins", async (t) => {
